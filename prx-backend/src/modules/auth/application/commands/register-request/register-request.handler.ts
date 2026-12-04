@@ -1,16 +1,21 @@
 import { ConflictException, Inject } from '@nestjs/common';
-import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
+import { ConfigService } from '@nestjs/config';
+import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 
+import { LoginCommand } from '@modules/auth/application/commands/login/login.command';
 import { RegisterRequestCommand } from '@modules/auth/application/commands/register-request/register-request.command';
 import { VerificationCodeEntity } from '@modules/auth/domain/entities/verification-code.entity';
 import { VerificationCodeRepository } from '@modules/auth/domain/repositories/verification-code.repository';
 import { BcryptService } from '@modules/auth/infrastructure/adapters/bcrypt.service';
 import { VerificationCodeService } from '@modules/auth/infrastructure/adapters/verification-code.service';
 import { UserRepository } from '@modules/users/domain/repositories/user.repository';
+import { UserEntity } from '@modules/users/domain/entities/user.entity';
+import { Role } from '@generated-prisma/enums';
 
 import { AUTH_CONSTANTS } from '@shared/constants/auth.constants';
 import { AUTH_MESSAGES } from '@modules/auth/application/constants/auth-messages.constants';
 import { USER_MESSAGES } from '@modules/users/application/constants/user-messages.constants';
+import { AvatarService } from '@shared/infrastructure/avatar/avatar.service';
 import { MailService } from '@shared/infrastructure/mail/mail.service';
 import { registerRequestTemplate } from '@shared/infrastructure/mail/templates/auth/register-request.template';
 
@@ -24,6 +29,9 @@ export class RegisterRequestHandler implements ICommandHandler<RegisterRequestCo
     private readonly bcryptService: BcryptService,
     private readonly verificationCodeService: VerificationCodeService,
     private readonly mailService: MailService,
+    private readonly configService: ConfigService,
+    private readonly avatarService: AvatarService,
+    private readonly commandBus: CommandBus,
   ) {}
 
   async execute(command: RegisterRequestCommand) {
@@ -40,6 +48,29 @@ export class RegisterRequestHandler implements ICommandHandler<RegisterRequestCo
     }
 
     const passwordHash = await this.bcryptService.hash(password);
+
+    if (!this.configService.get<boolean>('auth.emailVerificationEnabled', true)) {
+      await this.userRepository.createSelfRegistered(
+        new UserEntity(
+          null,
+          username,
+          email,
+          passwordHash,
+          Role.estandar,
+          this.avatarService.getRandomAvatar(),
+          0,
+        ),
+      );
+
+      return this.commandBus.execute(
+        new LoginCommand(
+          { identifier: email, password },
+          command.userAgent,
+          command.ipAddress,
+        ),
+      );
+    }
+
     const code = this.verificationCodeService.generateCode();
     const expiresAt = this.verificationCodeService.generateExpirationDate(
       AUTH_CONSTANTS.VERIFICATION.EXPIRES_MINUTES,

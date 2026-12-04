@@ -1,6 +1,10 @@
 import { toNumberOrDefault } from '@shared/utils/env.util';
 
 export default () => ({
+  auth: {
+    emailVerificationEnabled:
+      process.env.AUTH_EMAIL_VERIFICATION_ENABLED !== 'false',
+  },
   app: {
     name: process.env.APP_NAME ?? 'PRX Backend',
     version: process.env.APP_VERSION ?? '1.0.0',

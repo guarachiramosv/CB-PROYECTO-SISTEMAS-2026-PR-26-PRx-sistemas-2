@@ -73,6 +73,15 @@ export class RegisterRequestPageComponent {
       )
       .subscribe({
         next: (response) => {
+          if (response.data?.accessToken && response.data?.refreshToken) {
+            this.notificationService.success(
+              'Registro',
+              getApiNotificationMessage(response, AUTH_MESSAGES.REGISTER_REQUEST.SUCCESS),
+            );
+            void this.router.navigateByUrl('/');
+            return;
+          }
+
           this.handleRegisterRequestSuccess(
             request.email,
             getApiNotificationMessage(response, AUTH_MESSAGES.REGISTER_REQUEST.SUCCESS),

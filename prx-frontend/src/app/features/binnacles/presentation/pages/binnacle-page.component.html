@@ -1,7 +1,12 @@
 <div class="register-request-page">
   <div class="flex flex-column align-items-center w-full px-3 py-5 gap-4">
+    @if (creating()) {
     <div class="w-full">
-      <h1 class="m-0">Agregar Bitácora</h1>
+      <div class="flex justify-content-between align-items-center gap-3 mb-3">
+        <h1 class="m-0">Agregar Bitácora</h1>
+        <p-button type="button" label="Volver" icon="pi pi-arrow-left" severity="secondary" variant="outlined"
+          [disabled]="submitting()" (onClick)="cancelCreate()"></p-button>
+      </div>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
         <formly-form [form]="form" [fields]="fields" [model]="model"></formly-form>
@@ -97,11 +102,25 @@
           class="w-full"
         >
         </p-button>
+        <p-button
+          type="button"
+          label="Cancelar"
+          icon="pi pi-times"
+          severity="secondary"
+          variant="outlined"
+          class="w-full mt-2"
+          [disabled]="submitting()"
+          (onClick)="cancelCreate()"
+        ></p-button>
       </form>
     </div>
 
+    } @else {
     <div class="w-full">
-      <h1 class="m-0">Mis Bitácoras</h1>
+      <div class="flex justify-content-between align-items-center gap-3 mb-3">
+        <h1 class="m-0">Mis Bitácoras</h1>
+        <p-button type="button" label="Agregar bitácora" icon="pi pi-plus" (onClick)="startCreate()"></p-button>
+      </div>
 
       @if (loading()) {
         @for (skeleton of [1, 2, 3]; track skeleton) {
@@ -226,6 +245,7 @@
         >
         </app-pagination>
       </div>
+    }
     }
   </div>
 </div>

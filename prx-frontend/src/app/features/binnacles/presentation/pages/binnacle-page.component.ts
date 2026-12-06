@@ -63,6 +63,7 @@ export class BinnaclePageComponent {
   protected readonly form = new FormGroup({});
   protected readonly fields: FormlyFieldConfig[] = buildCreateBinnacleFormFields();
   protected readonly submitting = signal(false);
+  protected readonly creating = signal(false);
   protected readonly tasks = signal<BinnacleTaskDraft[]>([]);
   protected readonly links = signal<BinnacleLinkDraft[]>([]);
   protected newTaskTitle = '';
@@ -85,6 +86,20 @@ export class BinnaclePageComponent {
 
   protected load(): void {
     this.binnacleFacade.findPaginatedMe({ page: this.page(), limit: this.limit() });
+  }
+
+  protected startCreate(): void {
+    this.creating.set(true);
+  }
+
+  protected cancelCreate(): void {
+    if (this.submitting()) return;
+    this.form.reset({ name: '', content: '' });
+    this.tasks.set([]);
+    this.links.set([]);
+    this.newTaskTitle = '';
+    this.newLinkUrl = '';
+    this.creating.set(false);
   }
 
   protected submit(): void {
@@ -233,6 +248,7 @@ export class BinnaclePageComponent {
     this.links.set([]);
     this.newTaskTitle = '';
     this.newLinkUrl = '';
+    this.creating.set(false);
     this.load();
   }
 

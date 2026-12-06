@@ -38,9 +38,9 @@ export function buildCreateRepositoryFormFields(
             required: true,
             minLength: 2,
             maxLength: 50,
-            pKeyFilter: /^(?!.*--)[A-Za-z0-9-]+$/,
+            pKeyFilter: /^(?!.*--)[A-Za-z0-9 -]+$/,
             trim: true,
-            helperText: 'Sin espacios. Puedes usar letras, números y guiones (-).',
+            helperText: 'Puedes usar letras, números, espacios y guiones (-).',
           },
         },
         {

@@ -23,7 +23,7 @@ import { NoSpaces } from '@shared/application/decorators/transforms/no-spaces.de
 
 export class CreateRepositoryDto {
   @ApiProperty({
-    example: 'MiRepositorio',
+    example: 'Mi Repositorio',
     minLength: 2,
     maxLength: 50,
   })
@@ -37,7 +37,7 @@ export class CreateRepositoryDto {
     message: ({ constraints }) =>
       `El nombre del repositorio no puede superar los ${constraints[0]} caracteres`,
   })
-  @Slugify({ preserveCase: true })
+  @Slugify({ preserveCase: true, preserveSpaces: true })
   name!: string;
 
   @ApiPropertyOptional({

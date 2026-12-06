@@ -40,10 +40,10 @@ export function buildUpdateRepositoryFormFields(
             readonly: !options.canEditCriticalFields,
             minLength: 2,
             maxLength: 50,
-            pKeyFilter: /^(?!.*--)[A-Za-z0-9-]+$/,
+            pKeyFilter: /^(?!.*--)[A-Za-z0-9 -]+$/,
             trim: true,
             helperText: options.canEditCriticalFields
-              ? 'Sin espacios. Puedes usar letras, números y guiones (-).'
+              ? 'Puedes usar letras, números, espacios y guiones (-).'
               : 'Solo el propietario puede modificar el nombre del repositorio.',
           },
         },

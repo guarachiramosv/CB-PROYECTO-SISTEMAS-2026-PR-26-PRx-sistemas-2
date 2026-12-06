@@ -1,4 +1,10 @@
 <section class="w-full repository-settings-page">
+  @if (repository()) {
+    <div class="notes-page__back-action">
+      <p-button type="button" icon="pi pi-arrow-left" label="Volver" severity="primary" variant="outlined"
+        (onClick)="backToRepository()"></p-button>
+    </div>
+  }
   <div class="w-full mx-auto px-3 sm:px-4 py-4 md:py-5 repository-settings-page__container">
     <div class="notes-page__wrap">
       @if (!initialized() || loading()) {
@@ -24,9 +30,6 @@
               <div class="flex justify-content-start md:justify-content-end gap-2">
                 <p-button type="button" label="Agregar nota" icon="pi pi-plus" severity="secondary" variant="outlined"
                   styleClass="w-full md:w-auto" (onClick)="openCreateNote()"></p-button>
-
-                <p-button type="button" icon="pi pi-arrow-left" label="Volver al Repositorio" severity="primary"
-                  variant="outlined" styleClass="w-full md:w-auto" (onClick)="backToRepository()"></p-button>
               </div>
             </div>
           </ng-template>

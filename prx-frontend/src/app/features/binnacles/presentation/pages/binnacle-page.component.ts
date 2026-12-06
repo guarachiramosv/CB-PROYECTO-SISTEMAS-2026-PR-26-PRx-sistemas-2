@@ -155,6 +155,10 @@ export class BinnaclePageComponent {
     void this.router.navigate(['/binnacles', id]);
   }
 
+  protected editBinnacle(id: number): void {
+    void this.router.navigate(['/binnacles', id], { queryParams: { edit: true } });
+  }
+
   protected addTask(): boolean {
     const title = this.newTaskTitle.trim();
     if (!title) {

@@ -76,6 +76,9 @@ export class BinnacleDetailPageComponent implements OnInit {
             return;
           }
           this.setBinnacle(response.data);
+          if (this.route.snapshot.queryParamMap.get('edit') === 'true') {
+            this.editing.set(true);
+          }
         },
         error: (error: HttpErrorResponse) => {
           this.notifications.error(

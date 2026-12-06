@@ -116,28 +116,30 @@ export class BinnaclePageComponent {
     }
 
     const request = this.buildCreateRequest();
+    this.confirmService.confirm({
+      header: 'Crear bitácora',
+      message: `¿Deseas crear la bitácora "${request.name}"?`,
+      icon: 'pi pi-book',
+      acceptLabel: 'Crear',
+      acceptButtonStyleClass: 'p-button-primary',
+      accept: () => this.createBinnacle(request),
+    });
+  }
 
+  private createBinnacle(request: CreateBinnacleRequest): void {
     this.submitting.set(true);
-
-    this.binnacleFacade
-      .create(request)
-      .pipe(
-        finalize(() => {
-          this.submitting.set(false);
-        }),
-      )
-      .subscribe({
-        next: (response) => {
-          this.handleCreateSuccess(
-            getApiNotificationMessage(response, BINNACLE_MESSAGES.CREATE.SUCCESS),
-          );
-        },
-        error: (error: HttpErrorResponse) => {
-          this.handleCreateError(
-            getApiErrorNotificationMessage(error, BINNACLE_MESSAGES.CREATE.ERROR),
-          );
-        },
-      });
+    this.binnacleFacade.create(request).pipe(finalize(() => this.submitting.set(false))).subscribe({
+      next: (response) => {
+        this.handleCreateSuccess(
+          getApiNotificationMessage(response, BINNACLE_MESSAGES.CREATE.SUCCESS),
+        );
+      },
+      error: (error: HttpErrorResponse) => {
+        this.handleCreateError(
+          getApiErrorNotificationMessage(error, BINNACLE_MESSAGES.CREATE.ERROR),
+        );
+      },
+    });
   }
 
   protected onPageChange(event: { first: number; rows: number }): void {

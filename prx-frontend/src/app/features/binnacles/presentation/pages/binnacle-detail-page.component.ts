@@ -20,6 +20,7 @@ import {
 } from '@features/binnacles/domain/models/binnacle.model';
 import { getApiErrorNotificationMessage } from '@shared/utils/api-notification.util';
 import { WebLinkService } from '@shared/services/web-link.service';
+import { AppConfirmService } from '@core/services/confirm-dialog.service';
 
 @Component({
   selector: 'app-binnacle-detail-page',
@@ -33,6 +34,7 @@ export class BinnacleDetailPageComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly binnacleFacade = inject(BinnacleFacade);
   private readonly notifications = inject(NotificationService);
+  private readonly confirmService = inject(AppConfirmService);
   private readonly webLinks = inject(WebLinkService);
 
   protected readonly binnacle = signal<BinnacleModel | null>(null);
@@ -114,7 +116,15 @@ export class BinnacleDetailPageComponent implements OnInit {
       return;
     }
 
-    this.persist(true);
+    const binnacleName = this.binnacle()?.name ?? 'esta bitácora';
+    this.confirmService.confirm({
+      header: 'Guardar cambios',
+      message: `¿Deseas guardar los cambios realizados en la bitácora "${binnacleName}"?`,
+      icon: 'pi pi-save',
+      acceptLabel: 'Guardar',
+      acceptButtonStyleClass: 'p-button-primary',
+      accept: () => this.persist(true),
+    });
   }
 
   private persist(closeEditor: boolean): void {

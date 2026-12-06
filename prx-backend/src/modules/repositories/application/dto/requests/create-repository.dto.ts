@@ -23,7 +23,9 @@ import { NoSpaces } from '@shared/application/decorators/transforms/no-spaces.de
 
 export class CreateRepositoryDto {
   @ApiProperty({
-    example: 'astronomia',
+    example: 'MiRepositorio',
+    minLength: 2,
+    maxLength: 50,
   })
   @IsString({ message: 'El nombre del repositorio debe ser un texto' })
   @IsNotEmpty({ message: 'El nombre del repositorio es obligatorio' })
@@ -31,19 +33,20 @@ export class CreateRepositoryDto {
     message: ({ constraints }) =>
       `El nombre del repositorio debe tener al menos ${constraints[0]} caracteres`,
   })
-  @MaxLength(100, {
+  @MaxLength(50, {
     message: ({ constraints }) =>
       `El nombre del repositorio no puede superar los ${constraints[0]} caracteres`,
   })
-  @Slugify()
+  @Slugify({ preserveCase: true })
   name!: string;
 
   @ApiPropertyOptional({
     example: 'Repositorio para organizar informacion sobre astronomia.',
+    maxLength: 500,
   })
   @IsOptional()
   @IsString({ message: 'La descripcion del repositorio debe ser un texto' })
-  @MaxLength(1500, {
+  @MaxLength(500, {
     message: ({ constraints }) =>
       `La descripcion del repositorio no puede superar los ${constraints[0]} caracteres`,
   })

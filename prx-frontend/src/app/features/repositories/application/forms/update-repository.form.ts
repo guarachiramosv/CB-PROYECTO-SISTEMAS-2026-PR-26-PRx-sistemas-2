@@ -39,9 +39,8 @@ export function buildUpdateRepositoryFormFields(
             required: true,
             readonly: !options.canEditCriticalFields,
             minLength: 2,
-            maxLength: 100,
+            maxLength: 50,
             pKeyFilter: /^(?!.*--)[A-Za-z0-9-]+$/,
-            forceLowercase: true,
             trim: true,
             helperText: options.canEditCriticalFields
               ? 'Sin espacios. Puedes usar letras, números y guiones (-).'
@@ -56,12 +55,12 @@ export function buildUpdateRepositoryFormFields(
             label: 'Descripción',
             placeholder: 'Describe brevemente el propósito del repositorio',
             required: false,
-            maxLength: 1500,
+            maxLength: 500,
             rows: 4,
             autoResize: true,
             trim: true,
             normalizeSpaces: true,
-            helperText: 'Opcional. Máximo 1500 caracteres.',
+            helperText: 'Opcional. Máximo 500 caracteres.',
           },
         },
         {

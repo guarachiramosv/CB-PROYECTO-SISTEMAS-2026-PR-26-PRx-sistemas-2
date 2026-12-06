@@ -54,11 +54,13 @@
                     <div class="col-12 sm:col-6 lg:col-3 px-2 mb-2 lg:mb-0">
                       <p-button
                         type="button"
-                        label="Unirte como Miembro"
+                        [label]="joinRequestSent() ? 'Solicitud enviada' : 'Unirte como Miembro'"
                         icon="pi pi-user-plus"
                         severity="secondary"
                         variant="outlined"
                         styleClass="w-full"
+                        [disabled]="joinRequestSent() || joinRequestLoading()"
+                        [loading]="joinRequestLoading()"
                         (onClick)="joinRepository()"
                       ></p-button>
                     </div>
@@ -374,6 +376,19 @@
           (profileOpen)="openProfile($event)"
         ></app-repository-users-dialog>
       </div>
+
+      @if (joinRequestSuccess()) {
+        <div class="repository-detail-page__join-success-overlay" role="status" aria-live="polite">
+          <div class="repository-detail-page__join-success-card">
+            <i class="pi pi-check-circle text-5xl text-green-500" aria-hidden="true"></i>
+            <h2 class="m-0">Solicitud enviada</h2>
+            <p class="m-0 text-color-secondary">
+              Tu solicitud para unirte como miembro fue enviada al propietario del repositorio.
+            </p>
+            <p-button label="Entendido" (onClick)="joinRequestSuccess.set(false)" />
+          </div>
+        </div>
+      }
     }
   </div>
 </section>

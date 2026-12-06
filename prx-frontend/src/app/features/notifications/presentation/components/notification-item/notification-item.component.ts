@@ -53,6 +53,10 @@ export class NotificationItemComponent implements OnInit {
     () => this.notification().type === NotificationType.invitacion_repositorio,
   );
 
+  protected readonly isJoinRequest = computed(
+    () => this.notification().type === NotificationType.solicitud_union_repositorio,
+  );
+
   protected readonly canRespond = computed(() => {
     const inv = this.invitation();
     return !!inv && inv.invitationStatus === InvitationStatus.pendiente;

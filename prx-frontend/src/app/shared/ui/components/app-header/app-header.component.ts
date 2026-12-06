@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal, effect } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { switchMap, timer } from 'rxjs';
 
 import { MenuItem } from 'primeng/api';
 import { AvatarModule } from 'primeng/avatar';
@@ -52,11 +53,19 @@ export class AppHeaderComponent {
   private initialLoadDone = false;
 
   constructor() {
-    effect(() => {
-      if (this.isAuthenticated() && !this.initialLoadDone) {
-        this.initialLoadDone = true;
+    effect((onCleanup) => {
+      if (!this.isAuthenticated()) {
+        this.initialLoadDone = false;
+        return;
+      }
 
-        this.notificationsFacade.loadUnreadCount().subscribe();
+      if (!this.initialLoadDone) {
+        this.initialLoadDone = true;
+        const refresh = timer(0, 30_000)
+          .pipe(switchMap(() => this.notificationsFacade.loadUnreadCount()))
+          .subscribe({ error: () => {} });
+
+        onCleanup(() => refresh.unsubscribe());
       }
     });
   }

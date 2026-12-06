@@ -3,6 +3,8 @@ import { CqrsModule } from '@nestjs/cqrs';
 
 import { TagsModule } from '@modules/tags/tags.module';
 import { UsersModule } from '@modules/users/users.module';
+import { NotificationsModule } from '@modules/notifications/notifications.module';
+import { RequestToJoinRepositoryHandler } from '@modules/repositories/application/commands/request-to-join-repository/request-to-join-repository.handler';
 
 import { RepositoryAccessService } from '@modules/repositories/application/access/repository-access.service';
 
@@ -42,7 +44,7 @@ import { RepositoryAccessGuard } from '@modules/repositories/presentation/guards
 import { PrismaModule } from '@shared/infrastructure/prisma/prisma.module';
 
 @Module({
-  imports: [CqrsModule, PrismaModule, TagsModule, UsersModule],
+  imports: [CqrsModule, PrismaModule, TagsModule, UsersModule, NotificationsModule],
   controllers: [RepositoriesController],
   providers: [
     CreateRepositoryHandler,
@@ -50,6 +52,7 @@ import { PrismaModule } from '@shared/infrastructure/prisma/prisma.module';
     DeleteRepositoryHandler,
     UpdateRepositoryUserHandler,
     DeleteRepositoryUserHandler,
+    RequestToJoinRepositoryHandler,
 
     GetRepositoryByIdHandler,
     GetMeIntimateRepositoryHandler,

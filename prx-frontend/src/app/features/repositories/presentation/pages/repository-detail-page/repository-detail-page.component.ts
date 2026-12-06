@@ -61,6 +61,9 @@ export class RepositoryDetailPageComponent implements OnInit {
   protected readonly usersDialogPage = signal(1);
   protected readonly usersDialogLimit = signal(10);
   protected readonly usersDialogLoading = signal(false);
+  protected readonly joinRequestLoading = signal(false);
+  protected readonly joinRequestSent = signal(false);
+  protected readonly joinRequestSuccess = signal(false);
 
   protected readonly isIntimateRepository = computed(
     () => this.repository()?.visibility === RepositoryVisibility.intimo,
@@ -169,7 +172,28 @@ export class RepositoryDetailPageComponent implements OnInit {
   }
 
   protected joinRepository(): void {
-    void this.router.navigateByUrl('/');
+    const repository = this.repository();
+
+    if (!repository || this.joinRequestLoading() || this.joinRequestSent()) {
+      return;
+    }
+
+    this.joinRequestLoading.set(true);
+    this.repositoryFacade
+      .requestToJoin(repository.id)
+      .pipe(finalize(() => this.joinRequestLoading.set(false)))
+      .subscribe({
+        next: () => {
+          this.joinRequestSent.set(true);
+          this.joinRequestSuccess.set(true);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.notificationService.error(
+            'Solicitud para unirse',
+            getApiErrorNotificationMessage(error, REPOSITORY_MESSAGES.JOIN_REQUEST.ERROR),
+          );
+        },
+      });
   }
 
   protected openSettings(): void {

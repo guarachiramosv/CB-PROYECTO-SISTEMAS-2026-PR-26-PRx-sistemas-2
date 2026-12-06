@@ -50,6 +50,10 @@
             }
           }
 
+          @if (isJoinRequest()) {
+            <span class="notification-item__badge">Solicitud para unirse como miembro</span>
+          }
+
           <h3 class="m-0 text-lg font-semibold">{{ notification().title }}</h3>
 
           @if (notification().message) {
@@ -91,6 +95,17 @@
     @if (isInvitation() && invitation() && !canRespond()) {
       <div class="flex justify-content-end mt-1">
         <span class="notification-item__status">{{ invitation()!.invitationStatus }}</span>
+      </div>
+    }
+
+    @if (isJoinRequest()) {
+      <div class="flex justify-content-end mt-1">
+        <a
+          [routerLink]="['/repositories', notification().referenceId]"
+          class="p-button p-button-outlined p-button-sm"
+        >
+          Ver repositorio
+        </a>
       </div>
     }
   }

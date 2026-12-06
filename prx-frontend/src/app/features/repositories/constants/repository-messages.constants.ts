@@ -23,6 +23,11 @@ export const REPOSITORY_MESSAGES = {
     INVALID_ID: 'El identificador del repositorio no es válido.',
   },
 
+  JOIN_REQUEST: {
+    SUCCESS: 'Tu solicitud para unirte como miembro fue enviada al propietario.',
+    ERROR: 'No se pudo enviar la solicitud para unirte al repositorio.',
+  },
+
   CATEGORIES: {
     ERROR: 'No se pudieron cargar las categorías.',
     EMPTY: 'No se encontraron categorías.',

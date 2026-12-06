@@ -8,6 +8,12 @@ export abstract class NotificationRepository {
     notification: NotificationEntity,
   ): Promise<NotificationEntity>;
 
+  abstract existsActiveJoinRequest(
+    senderUserId: number,
+    receiverUserId: number,
+    repositoryId: number,
+  ): Promise<boolean>;
+
   abstract findById(id: number): Promise<NotificationEntity | null>;
 
   abstract findMe(

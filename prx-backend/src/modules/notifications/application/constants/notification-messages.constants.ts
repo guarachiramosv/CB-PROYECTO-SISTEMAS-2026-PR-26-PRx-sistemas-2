@@ -16,4 +16,5 @@ export const NOTIFICATION_MESSAGES = {
   INVITATION_ALREADY_PROCESSED:
     'Esta invitación ya ha sido procesada previamente.',
   INVITATION_TITLE: 'Nueva invitación a repositorio',
+  JOIN_REQUEST_TITLE: 'Solicitud para unirse al repositorio',
 } as const;

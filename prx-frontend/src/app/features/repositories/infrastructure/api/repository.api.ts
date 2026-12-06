@@ -146,6 +146,15 @@ export class RepositoryApi extends BaseFeatureApi implements RepositoryApiContra
     );
   }
 
+  requestToJoin(repositoryId: number): Observable<ApiResponseModel<void>> {
+    return this.post<void>(
+      this.buildUrl(
+        REPOSITORY_API_CONFIG.endpoints.requestToJoin.replace(':id', repositoryId.toString()),
+      ),
+      {},
+    );
+  }
+
   findFunctions(): Observable<ApiResponseModel<RepositoryFunctionModel[]>> {
     return this.get<RepositoryFunctionModel[]>(
       this.buildUrl(REPOSITORY_API_CONFIG.endpoints.findFunctions),

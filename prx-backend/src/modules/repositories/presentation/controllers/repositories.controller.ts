@@ -15,6 +15,7 @@ import { CommandBus, QueryBus } from '@nestjs/cqrs';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { CreateRepositoryCommand } from '@modules/repositories/application/commands/create-repository/create-repository.command';
+import { RequestToJoinRepositoryCommand } from '@modules/repositories/application/commands/request-to-join-repository/request-to-join-repository.command';
 import { DeleteRepositoryCommand } from '@modules/repositories/application/commands/delete-repository/delete-repository.command';
 import { DeleteRepositoryUserCommand } from '@modules/repositories/application/commands/delete-repository-user/delete-repository-user.command';
 import { UpdateRepositoryCommand } from '@modules/repositories/application/commands/update-repository/update-repository.command';
@@ -178,6 +179,18 @@ export class RepositoriesController {
   ) {
     return this.commandBus.execute(
       new CreateRepositoryInvitationCommand(repositoryId, dto, userId),
+    );
+  }
+
+  @Post(':id/join-requests')
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.CREATED)
+  requestToJoin(
+    @Param('id', ParseIntPipe) repositoryId: number,
+    @CurrentUser('sub') userId: number,
+  ) {
+    return this.commandBus.execute(
+      new RequestToJoinRepositoryCommand(repositoryId, userId),
     );
   }
 

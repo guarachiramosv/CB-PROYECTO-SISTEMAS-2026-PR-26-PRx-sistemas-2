@@ -14,6 +14,7 @@ export const REPOSITORY_API_CONFIG = {
     update: '/:id',
     delete: '/:id',
     sendInvitation: '/:id/invitations',
+    requestToJoin: '/:id/join-requests',
     findFunctions: '/functions',
     updateUser: '/:id/users/:userId',
     deleteUser: '/:id/users/:userId',

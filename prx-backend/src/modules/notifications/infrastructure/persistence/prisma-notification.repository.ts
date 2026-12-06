@@ -13,6 +13,24 @@ import { NotificationRepository } from '@modules/notifications/domain/repositori
 export class PrismaNotificationRepository implements NotificationRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  async existsActiveJoinRequest(
+    senderUserId: number,
+    receiverUserId: number,
+    repositoryId: number,
+  ): Promise<boolean> {
+    const count = await this.prisma.notification.count({
+      where: {
+        senderUserId,
+        receiverUserId,
+        referenceId: repositoryId,
+        type: NotificationType.solicitud_union_repositorio,
+        status: 1,
+      },
+    });
+
+    return count > 0;
+  }
+
   async create(entity: NotificationEntity): Promise<NotificationEntity> {
     const notification = await this.prisma.notification.create({
       data: {

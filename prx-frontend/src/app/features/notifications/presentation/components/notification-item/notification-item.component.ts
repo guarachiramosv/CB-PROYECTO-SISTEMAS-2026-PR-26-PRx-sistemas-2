@@ -1,9 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
-import { finalize } from 'rxjs';
+import { FormsModule } from '@angular/forms';
+import { finalize, forkJoin } from 'rxjs';
 import { AvatarModule } from 'primeng/avatar';
 import { ButtonModule } from 'primeng/button';
+import { DialogModule } from 'primeng/dialog';
+import { SelectModule } from 'primeng/select';
 
 import { AppConfirmService } from '@core/services/confirm-dialog.service';
 import { NotificationService } from '@core/services/notification.service';
@@ -11,6 +14,8 @@ import { NotificationsFacade } from '@features/notifications/application/facades
 import { NotificationModel } from '@features/notifications/domain/models/notifications.model';
 import { RepositoryInvitationFacade } from '@features/repository-invitations/application/facades/repository-invitation.facade';
 import { RepositoryFacade } from '@features/repositories/application/facades/repository.facade';
+import { RepositoryFunctionModel } from '@features/repositories/domain/models/repository-function.model';
+import { RepositoryRoleModel } from '@features/repositories/domain/models/repository-role.model';
 import { RepositoryInvitationModel } from '@features/repository-invitations/domain/models/repository-invitation.model';
 import { InvitationStatus } from '@shared/enums/invitation-status.enum';
 import { NotificationType } from '@shared/enums/notification-type.enum';
@@ -26,7 +31,16 @@ import { RouterModule } from '@angular/router';
 @Component({
   selector: 'app-notification-item',
   standalone: true,
-  imports: [CommonModule, AvatarModule, ButtonModule, SkeletonModule, RouterModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    AvatarModule,
+    ButtonModule,
+    DialogModule,
+    SelectModule,
+    SkeletonModule,
+    RouterModule,
+  ],
   templateUrl: './notification-item.component.html',
   styleUrl: './notification-item.component.scss',
 })
@@ -51,6 +65,12 @@ export class NotificationItemComponent implements OnInit {
   protected readonly invitationLoading = signal(false);
   protected readonly actionLoading = signal(false);
   protected readonly deleteLoading = signal(false);
+  protected readonly joinRequestDialogVisible = signal(false);
+  protected readonly joinRequestCatalogLoading = signal(false);
+  protected readonly joinRequestRoles = signal<RepositoryRoleModel[]>([]);
+  protected readonly joinRequestFunctions = signal<RepositoryFunctionModel[]>([]);
+  protected readonly selectedJoinRoleId = signal<number | null>(null);
+  protected readonly selectedJoinFunctionId = signal<number | null>(null);
 
   protected readonly isInvitation = computed(
     () => this.notification().type === NotificationType.invitacion_repositorio,
@@ -73,7 +93,7 @@ export class NotificationItemComponent implements OnInit {
 
   protected accept(): void {
     if (this.isJoinRequest()) {
-      this.resolveJoinRequest('accept');
+      this.openJoinRequestDialog();
       return;
     }
     this.respond('accept');
@@ -87,7 +107,79 @@ export class NotificationItemComponent implements OnInit {
     this.respond('reject');
   }
 
-  private resolveJoinRequest(action: 'accept' | 'reject'): void {
+  protected completeJoinRequestAcceptance(): void {
+    const repositoryRoleId = this.selectedJoinRoleId();
+    const repositoryFunctionId = this.selectedJoinFunctionId();
+
+    if (!repositoryRoleId || !repositoryFunctionId) {
+      this.notificationService.warn(
+        'Solicitud para unirse',
+        'Selecciona el rol y la función antes de aceptar.',
+      );
+      return;
+    }
+
+    this.resolveJoinRequest('accept', { repositoryRoleId, repositoryFunctionId });
+  }
+
+  protected closeJoinRequestDialog(): void {
+    this.joinRequestDialogVisible.set(false);
+    this.selectedJoinRoleId.set(null);
+    this.selectedJoinFunctionId.set(null);
+  }
+
+  protected handleJoinRequestDialogVisibleChange(visible: boolean): void {
+    if (visible) {
+      this.joinRequestDialogVisible.set(true);
+    } else {
+      this.closeJoinRequestDialog();
+    }
+  }
+
+  private openJoinRequestDialog(): void {
+    if (this.actionLoading() || this.joinRequestCatalogLoading()) {
+      return;
+    }
+
+    this.joinRequestDialogVisible.set(true);
+    this.joinRequestCatalogLoading.set(true);
+
+    forkJoin({
+      roles: this.repositoryFacade.findRoles(),
+      functions: this.repositoryFacade.findFunctions(),
+    })
+      .pipe(finalize(() => this.joinRequestCatalogLoading.set(false)))
+      .subscribe({
+        next: ({ roles, functions }) => {
+          this.joinRequestRoles.set(
+            (roles.data ?? [])
+              .filter((role) => role.name.toLowerCase() !== 'propietario')
+              .map((role) => ({
+                ...role,
+                name: role.name.charAt(0).toUpperCase() + role.name.slice(1),
+              })),
+          );
+          this.joinRequestFunctions.set(
+            (functions.data ?? []).map((func) => ({
+              ...func,
+              name: func.name.charAt(0).toUpperCase() + func.name.slice(1),
+            })),
+          );
+        },
+        error: (error: HttpErrorResponse) => {
+          this.closeJoinRequestDialog();
+          this.notificationService.error(
+            'Solicitud para unirse',
+            getApiErrorNotificationMessage(error, 'No se pudieron cargar roles y funciones.'),
+          );
+        },
+      });
+  }
+
+  private resolveJoinRequest(
+    action: 'accept' | 'reject',
+    assignment?: { repositoryRoleId: number; repositoryFunctionId: number },
+  ): void {
     if (this.actionLoading()) {
       return;
     }
@@ -96,10 +188,11 @@ export class NotificationItemComponent implements OnInit {
     this.actionLoading.set(true);
 
     this.repositoryFacade
-      .resolveJoinRequest(notification.referenceId, notification.id, action)
+      .resolveJoinRequest(notification.referenceId, notification.id, action, assignment)
       .pipe(finalize(() => this.actionLoading.set(false)))
       .subscribe({
         next: (response) => {
+          this.closeJoinRequestDialog();
           this.notificationService.success(
             'Solicitud para unirse',
             getApiNotificationMessage(

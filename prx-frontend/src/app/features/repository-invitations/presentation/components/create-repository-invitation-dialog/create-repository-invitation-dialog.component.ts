@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
-import { finalize } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 
@@ -21,6 +21,7 @@ import { buildCreateRepositoryInvitationForm } from '@features/repository-invita
 
 interface CreateRepositoryInvitationFormModel {
   invitedUserEmail: string;
+  repositoryRoleId: number | null;
   repositoryFunctionId: number | null;
   welcomeMessage?: string;
 }
@@ -45,11 +46,13 @@ export class CreateRepositoryInvitationDialogComponent implements OnInit {
 
   protected readonly form = new FormGroup({});
   protected readonly repositoryFunctions = this.repositoryFacade.repositoryFunctions;
+  protected readonly repositoryRoles = this.repositoryFacade.repositoryRoles;
 
   protected fields: FormlyFieldConfig[] = [];
 
   protected model: CreateRepositoryInvitationFormModel = {
     invitedUserEmail: '',
+    repositoryRoleId: null,
     repositoryFunctionId: null,
     welcomeMessage: '',
   };
@@ -103,12 +106,15 @@ export class CreateRepositoryInvitationDialogComponent implements OnInit {
   }
 
   private loadFunctions(): void {
-    if (this.repositoryFunctions().length > 0) {
+    if (this.repositoryFunctions().length > 0 && this.repositoryRoles()?.length) {
       this.buildFields();
       return;
     }
 
-    this.repositoryFacade.findFunctions().subscribe({
+    forkJoin({
+      functions: this.repositoryFacade.findFunctions(),
+      roles: this.repositoryFacade.findRoles(),
+    }).subscribe({
       next: () => this.buildFields(),
       error: () => this.buildFields(),
     });
@@ -117,6 +123,9 @@ export class CreateRepositoryInvitationDialogComponent implements OnInit {
   private buildFields(): void {
     const { fields } = buildCreateRepositoryInvitationForm({
       functionOptions: this.repositoryFunctions(),
+      roleOptions: (this.repositoryRoles() ?? []).filter(
+        (role) => role.name.toLowerCase() !== 'propietario',
+      ),
     });
     this.fields = fields;
   }
@@ -126,6 +135,7 @@ export class CreateRepositoryInvitationDialogComponent implements OnInit {
 
     return {
       invitedUserEmail: value.invitedUserEmail,
+      repositoryRoleId: value.repositoryRoleId as number,
       repositoryFunctionId: value.repositoryFunctionId as number,
       welcomeMessage: value.welcomeMessage || undefined,
     };
@@ -134,6 +144,7 @@ export class CreateRepositoryInvitationDialogComponent implements OnInit {
   private resetForm(): void {
     this.model = {
       invitedUserEmail: '',
+      repositoryRoleId: null,
       repositoryFunctionId: null,
       welcomeMessage: '',
     };

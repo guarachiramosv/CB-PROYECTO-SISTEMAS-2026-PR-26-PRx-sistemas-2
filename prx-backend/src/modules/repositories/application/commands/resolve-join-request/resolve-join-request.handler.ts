@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Inject,
@@ -13,6 +14,9 @@ import { RepositoryFunctionRepository } from '@modules/repositories/domain/repos
 import { RepositoryRepository } from '@modules/repositories/domain/repositories/repository.repository';
 import { RepositoryRoleRepository } from '@modules/repositories/domain/repositories/repository-role.repository';
 import { RepositoryUserRepository } from '@modules/repositories/domain/repositories/repository-user.repository';
+
+const OWNER_ROLE_NAME = 'propietario';
+const COOWNER_ROLE_NAME = 'copropietario';
 
 @CommandHandler(ResolveJoinRequestCommand)
 export class ResolveJoinRequestHandler implements ICommandHandler<ResolveJoinRequestCommand> {
@@ -30,7 +34,14 @@ export class ResolveJoinRequestHandler implements ICommandHandler<ResolveJoinReq
   ) {}
 
   async execute(command: ResolveJoinRequestCommand) {
-    const { repositoryId, notificationId, ownerUserId, accepted } = command;
+    const {
+      repositoryId,
+      notificationId,
+      ownerUserId,
+      accepted,
+      repositoryRoleId,
+      repositoryFunctionId,
+    } = command;
     const repository = await this.repositoryRepository.findById(repositoryId);
 
     if (!repository) {
@@ -53,6 +64,8 @@ export class ResolveJoinRequestHandler implements ICommandHandler<ResolveJoinReq
     }
 
     const requesterUserId = notification.senderUserId;
+    let assignedRoleName: string | undefined;
+    let assignedFunctionName: string | undefined;
 
     if (accepted) {
       const activeMember = await this.repositoryUserRepository.findByRepositoryIdAndUserId(
@@ -64,31 +77,59 @@ export class ResolveJoinRequestHandler implements ICommandHandler<ResolveJoinReq
         throw new ConflictException('El usuario ya es miembro de este repositorio.');
       }
 
-      const [memberRole, defaultFunction, previousMember] = await Promise.all([
-        this.repositoryRoleRepository.findByName('miembro'),
-        this.repositoryFunctionRepository.findByName('experto'),
+      if (repositoryRoleId === undefined || repositoryFunctionId === undefined) {
+        throw new BadRequestException('Debes seleccionar un rol y una función.');
+      }
+
+      const [roles, functions, previousMember] = await Promise.all([
+        this.repositoryRoleRepository.findAll(),
+        this.repositoryFunctionRepository.findAll(),
         this.repositoryUserRepository.findByRepositoryIdAndUserIdIgnoreStatus(
           repositoryId,
           requesterUserId,
         ),
       ]);
+      const selectedRole = roles.find(
+        (role) => Number(role.id) === Number(repositoryRoleId),
+      );
+      const selectedFunction = functions.find(
+        (func) => Number(func.id) === Number(repositoryFunctionId),
+      );
 
-      if (!memberRole || !defaultFunction) {
-        throw new NotFoundException('No se encontró el rol o función predeterminados para miembros.');
+      if (!selectedRole) {
+        throw new NotFoundException('El rol seleccionado no existe.');
+      }
+      if (selectedRole.name === OWNER_ROLE_NAME) {
+        throw new BadRequestException('No se puede asignar la propiedad al aceptar una solicitud.');
+      }
+      if (!selectedFunction) {
+        throw new NotFoundException('La función seleccionada no existe.');
+      }
+      assignedRoleName = selectedRole.name;
+      assignedFunctionName = selectedFunction.name;
+
+      if (selectedRole.name === COOWNER_ROLE_NAME) {
+        const coOwnerCount = await this.repositoryUserRepository.countByRoleName(
+          repositoryId,
+          COOWNER_ROLE_NAME,
+        );
+        if (coOwnerCount >= 2) {
+          throw new ConflictException('El repositorio ya alcanzó el límite de copropietarios.');
+        }
       }
 
       if (previousMember) {
         await this.repositoryUserRepository.reactivate(previousMember.id as number, {
-          repositoryRoleId: memberRole.id as number,
-          repositoryFunctionId: defaultFunction.id as number,
+          repositoryRoleId: selectedRole.id as number,
+          repositoryFunctionId: selectedFunction.id as number,
           updatedBy: ownerUserId,
         });
       } else {
         await this.repositoryUserRepository.create({
           repositoryId,
           userId: requesterUserId,
-          repositoryRoleId: memberRole.id as number,
-          repositoryFunctionId: defaultFunction.id as number,
+          repositoryRoleId: selectedRole.id as number,
+          repositoryFunctionId: selectedFunction.id as number,
           createdBy: ownerUserId,
         });
       }
@@ -101,7 +142,9 @@ export class ResolveJoinRequestHandler implements ICommandHandler<ResolveJoinReq
     );
 
     return {
-      message: accepted ? 'Solicitud aceptada. El usuario ya es miembro.' : 'Solicitud rechazada.',
+      message: accepted
+        ? `Solicitud aceptada con rol ${assignedRoleName} y función ${assignedFunctionName}.`
+        : 'Solicitud rechazada.',
     };
   }
 }

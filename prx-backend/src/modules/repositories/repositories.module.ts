@@ -99,6 +99,7 @@ import { PrismaModule } from '@shared/infrastructure/prisma/prisma.module';
     RepositoryRepository,
     RepositoryUserRepository,
     RepositoryRoleRepository,
+    RepositoryFunctionRepository,
   ],
 })
 export class RepositoriesModule {}

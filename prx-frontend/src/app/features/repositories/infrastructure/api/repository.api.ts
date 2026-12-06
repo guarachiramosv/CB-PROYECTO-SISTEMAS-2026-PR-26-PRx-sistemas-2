@@ -159,13 +159,14 @@ export class RepositoryApi extends BaseFeatureApi implements RepositoryApiContra
     repositoryId: number,
     notificationId: number,
     action: 'accept' | 'reject',
+    assignment?: { repositoryRoleId: number; repositoryFunctionId: number },
   ): Observable<ApiResponseModel<void>> {
     const endpoint = REPOSITORY_API_CONFIG.endpoints.resolveJoinRequest
       .replace(':id', repositoryId.toString())
       .replace(':notificationId', notificationId.toString())
       .replace(':action', action);
 
-    return this.post<void>(this.buildUrl(endpoint), {});
+    return this.post<void>(this.buildUrl(endpoint), assignment ?? {});
   }
 
   findFunctions(): Observable<ApiResponseModel<RepositoryFunctionModel[]>> {

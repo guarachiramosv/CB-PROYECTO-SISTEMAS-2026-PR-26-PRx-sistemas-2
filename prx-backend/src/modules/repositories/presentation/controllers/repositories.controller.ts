@@ -29,6 +29,7 @@ import { GetRepositoryCategoriesDto } from '@modules/repositories/application/dt
 import { GetRepositoryUsersDto } from '@modules/repositories/application/dto/requests/get-repository-users.dto';
 import { UpdateRepositoryDto } from '@modules/repositories/application/dto/requests/update-repository.dto';
 import { UpdateRepositoryUserDto } from '@modules/repositories/application/dto/requests/update-repository-user.dto';
+import { ResolveJoinRequestDto } from '@modules/repositories/application/dto/requests/resolve-join-request.dto';
 import { RepositoryAccessAction } from '@modules/repositories/application/enums/repository-access-action.enum';
 import { GetExploreRepositoriesQuery } from '@modules/repositories/application/queries/get-explore-repositories/get-explore-repositories.query';
 import { GetMeIntimateRepositoryQuery } from '@modules/repositories/application/queries/get-me-intimate-repository/get-me-intimate-repository.query';
@@ -202,10 +203,18 @@ export class RepositoriesController {
   acceptJoinRequest(
     @Param('id', ParseIntPipe) repositoryId: number,
     @Param('notificationId', ParseIntPipe) notificationId: number,
+    @Body() dto: ResolveJoinRequestDto,
     @CurrentUser('sub') ownerUserId: number,
   ) {
     return this.commandBus.execute(
-      new ResolveJoinRequestCommand(repositoryId, notificationId, ownerUserId, true),
+      new ResolveJoinRequestCommand(
+        repositoryId,
+        notificationId,
+        ownerUserId,
+        true,
+        dto.repositoryRoleId,
+        dto.repositoryFunctionId,
+      ),
     );
   }
 

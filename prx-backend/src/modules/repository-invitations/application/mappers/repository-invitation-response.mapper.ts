@@ -16,6 +16,7 @@ export class RepositoryInvitationResponseMapper {
       repositoryRoleId: entity.repositoryRoleId,
       repositoryFunctionId: entity.repositoryFunctionId,
       roleName: entity.repositoryRole?.name,
+      functionName: entity.repositoryFunction?.name,
       invitationStatus: entity.invitationStatus,
       welcomeMessage: entity.welcomeMessage,
       createdAt: entity.createdAt as Date,

@@ -53,6 +53,7 @@ const COLLABORATOR_ROLES: string[] = [REPO_ROLES.CO_CREATOR, REPO_ROLES.MEMBER];
 
 interface RepositoryInvitationFormModel {
   invitedUserEmail: string;
+  repositoryRoleId: number | null;
   repositoryFunctionId: number | null;
   welcomeMessage?: string;
 }
@@ -113,6 +114,7 @@ export class RepositoryTeamSettingsPageComponent implements OnInit {
   protected readonly form = new FormGroup({});
   protected model: RepositoryInvitationFormModel = {
     invitedUserEmail: '',
+    repositoryRoleId: null,
     repositoryFunctionId: null,
     welcomeMessage: '',
   };
@@ -144,6 +146,11 @@ export class RepositoryTeamSettingsPageComponent implements OnInit {
   protected readonly fields = computed<FormlyFieldConfig[]>(() => {
     const { fields } = buildCreateRepositoryInvitationForm({
       functionOptions: this.repositoryFunctions() ?? [],
+      roleOptions: (this.repositoryRoles() ?? []).filter(
+        (role) =>
+          role.name.toLowerCase() !== REPO_ROLES.OWNER &&
+          (role.name.toLowerCase() !== REPO_ROLES.CO_OWNER || this.isOwner()),
+      ),
     });
     return fields;
   });
@@ -497,6 +504,7 @@ export class RepositoryTeamSettingsPageComponent implements OnInit {
     const rawData = this.form.getRawValue() as RepositoryInvitationFormModel;
     return {
       invitedUserEmail: rawData.invitedUserEmail,
+      repositoryRoleId: Number(rawData.repositoryRoleId),
       repositoryFunctionId: Number(rawData.repositoryFunctionId),
       welcomeMessage: rawData.welcomeMessage ?? '',
     };
@@ -505,6 +513,7 @@ export class RepositoryTeamSettingsPageComponent implements OnInit {
   private resetFormState(): void {
     this.model = {
       invitedUserEmail: '',
+      repositoryRoleId: null,
       repositoryFunctionId: null,
       welcomeMessage: '',
     };

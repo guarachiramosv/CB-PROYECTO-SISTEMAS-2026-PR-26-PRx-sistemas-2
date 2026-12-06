@@ -11,6 +11,7 @@ export interface RepositoryInvitationModel {
   repositoryRoleId: number;
   repositoryFunctionId: number;
   roleName?: string;
+  functionName?: string;
   invitationStatus: InvitationStatus;
   welcomeMessage: string | null;
   createdAt: string;

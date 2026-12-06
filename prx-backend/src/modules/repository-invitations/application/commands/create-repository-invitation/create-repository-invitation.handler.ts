@@ -1,8 +1,8 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Inject,
-  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 import { CommandBus, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
@@ -17,6 +17,8 @@ import { UserRepository } from '@modules/users/domain/repositories/user.reposito
 
 import { RepositoryUserRepository } from '@modules/repositories/domain/repositories/repository-user.repository';
 import { RepositoryRoleRepository } from '@modules/repositories/domain/repositories/repository-role.repository';
+import { RepositoryFunctionRepository } from '@modules/repositories/domain/repositories/repository-function.repository';
+import { RepositoryRepository } from '@modules/repositories/domain/repositories/repository.repository';
 import { REPOSITORY_MESSAGES } from '@modules/repositories/application/constants/repository-messages.constants';
 import { REPOSITORY_ROLE_MESSAGES } from '@modules/repositories/application/constants/repository-role-messages.constants';
 
@@ -25,7 +27,8 @@ import { NOTIFICATION_MESSAGES } from '@modules/notifications/application/consta
 
 import { USER_MESSAGES } from '@modules/users/application/constants/user-messages.constants';
 
-const COCREADOR_ROLE_NAME = 'cocreador';
+const OWNER_ROLE_NAME = 'propietario';
+const COOWNER_ROLE_NAME = 'copropietario';
 
 @CommandHandler(CreateRepositoryInvitationCommand)
 export class CreateRepositoryInvitationHandler implements ICommandHandler<CreateRepositoryInvitationCommand> {
@@ -38,6 +41,10 @@ export class CreateRepositoryInvitationHandler implements ICommandHandler<Create
     private readonly invitationRepository: RepositoryInvitationRepository,
     @Inject(RepositoryRoleRepository)
     private readonly repositoryRoleRepository: RepositoryRoleRepository,
+    @Inject(RepositoryFunctionRepository)
+    private readonly repositoryFunctionRepository: RepositoryFunctionRepository,
+    @Inject(RepositoryRepository)
+    private readonly repositoryRepository: RepositoryRepository,
     private readonly commandBus: CommandBus,
   ) {}
 
@@ -77,12 +84,47 @@ export class CreateRepositoryInvitationHandler implements ICommandHandler<Create
       );
     }
 
-    const cocreadorRole =
-      await this.repositoryRoleRepository.findByName(COCREADOR_ROLE_NAME);
-    if (!cocreadorRole) {
-      throw new InternalServerErrorException(
-        REPOSITORY_ROLE_MESSAGES.COCREADOR_NOT_FOUND,
+    const [roles, functions] = await Promise.all([
+      this.repositoryRoleRepository.findAll(),
+      this.repositoryFunctionRepository.findAll(),
+    ]);
+    const requestedRole = roles.find(
+      (role) => Number(role.id) === Number(dto.repositoryRoleId),
+    );
+    const requestedFunction = functions.find(
+      (func) => Number(func.id) === Number(dto.repositoryFunctionId),
+    );
+
+    if (!requestedRole) {
+      throw new NotFoundException(REPOSITORY_ROLE_MESSAGES.ROLE_NOT_FOUND);
+    }
+    if (!requestedFunction) {
+      throw new NotFoundException('La función seleccionada no existe.');
+    }
+    if (requestedRole.name === OWNER_ROLE_NAME) {
+      throw new BadRequestException(
+        'No se puede invitar a un colaborador como propietario.',
       );
+    }
+
+    if (requestedRole.name === COOWNER_ROLE_NAME) {
+      const repository = await this.repositoryRepository.findById(repositoryId);
+      if (!repository) {
+        throw new NotFoundException(REPOSITORY_MESSAGES.NOT_FOUND);
+      }
+      if (repository.ownerUserId !== senderUserId) {
+        throw new ForbiddenException(
+          'Solo el propietario puede invitar a un copropietario.',
+        );
+      }
+
+      const coOwnerCount = await this.repositoryUserRepository.countByRoleName(
+        repositoryId,
+        COOWNER_ROLE_NAME,
+      );
+      if (coOwnerCount >= 2) {
+        throw new ConflictException(REPOSITORY_MESSAGES.COOWNER_LIMIT_EXCEEDED);
+      }
     }
 
     const invitationEntity = new RepositoryInvitationEntity(
@@ -90,7 +132,7 @@ export class CreateRepositoryInvitationHandler implements ICommandHandler<Create
       repositoryId,
       senderUserId,
       invitedUserId,
-      cocreadorRole.id as number,
+      requestedRole.id as number,
       dto.repositoryFunctionId,
       InvitationStatus.pendiente,
       dto.welcomeMessage ?? null,

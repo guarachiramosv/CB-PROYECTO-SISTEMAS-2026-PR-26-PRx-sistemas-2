@@ -9,6 +9,7 @@ export class RepositoryInvitationResponseDto {
   repositoryRoleId!: number;
   repositoryFunctionId!: number;
   roleName?: string;
+  functionName?: string;
   invitationStatus!: string;
   welcomeMessage!: string | null;
   createdAt!: Date;

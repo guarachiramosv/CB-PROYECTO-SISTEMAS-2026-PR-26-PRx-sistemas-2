@@ -65,6 +65,7 @@ export abstract class RepositoryApiContract {
     repositoryId: number,
     notificationId: number,
     action: 'accept' | 'reject',
+    assignment?: { repositoryRoleId: number; repositoryFunctionId: number },
   ): Observable<ApiResponseModel<void>>;
 
   abstract findFunctions(): Observable<ApiResponseModel<RepositoryFunctionModel[]>>;

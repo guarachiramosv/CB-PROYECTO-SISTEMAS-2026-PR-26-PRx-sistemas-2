@@ -12,7 +12,10 @@ import { RepositoryInvitationRepository } from '@modules/repository-invitations/
 import { REPOSITORY_INVITATION_MESSAGES } from '@modules/repository-invitations/application/constants/repository-invitation-messages.constants';
 
 import { RepositoryUserRepository } from '@modules/repositories/domain/repositories/repository-user.repository';
+import { RepositoryRoleRepository } from '@modules/repositories/domain/repositories/repository-role.repository';
 import { REPOSITORY_MESSAGES } from '@modules/repositories/application/constants/repository-messages.constants';
+
+const COOWNER_ROLE_NAME = 'copropietario';
 
 import { DeleteNotificationsByReferenceCommand } from '@modules/notifications/application/commands/delete-notifications-by-reference/delete-notifications-by-reference.command';
 
@@ -23,6 +26,8 @@ export class AcceptRepositoryInvitationHandler implements ICommandHandler<Accept
     private readonly invitationRepository: RepositoryInvitationRepository,
     @Inject(RepositoryUserRepository)
     private readonly repositoryUserRepository: RepositoryUserRepository,
+    @Inject(RepositoryRoleRepository)
+    private readonly repositoryRoleRepository: RepositoryRoleRepository,
     private readonly commandBus: CommandBus,
   ) {}
 
@@ -45,6 +50,19 @@ export class AcceptRepositoryInvitationHandler implements ICommandHandler<Accept
       throw new ForbiddenException(
         REPOSITORY_INVITATION_MESSAGES.NOT_INVITED_USER,
       );
+    }
+
+    const coOwnerRole = await this.repositoryRoleRepository.findByName(
+      COOWNER_ROLE_NAME,
+    );
+    if (coOwnerRole && invitation.repositoryRoleId === coOwnerRole.id) {
+      const coOwnerCount = await this.repositoryUserRepository.countByRoleName(
+        invitation.repositoryId,
+        COOWNER_ROLE_NAME,
+      );
+      if (coOwnerCount >= 2) {
+        throw new ConflictException(REPOSITORY_MESSAGES.COOWNER_LIMIT_EXCEEDED);
+      }
     }
 
     const activeMember =

@@ -48,6 +48,13 @@
                 >
               </span>
             }
+
+            @if (invitation()?.roleName || invitation()?.functionName) {
+              <span class="text-sm text-color-secondary">
+                Rol: {{ (invitation()?.roleName || 'Sin rol') | titlecase }} · Función:
+                {{ (invitation()?.functionName || 'Sin función') | titlecase }}
+              </span>
+            }
           }
 
           @if (isJoinRequest()) {
@@ -121,3 +128,75 @@
     }
   }
 </div>
+
+<p-dialog
+  header="Aceptar solicitud para unirse"
+  [visible]="joinRequestDialogVisible()"
+  (visibleChange)="handleJoinRequestDialogVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="false"
+  appendTo="body"
+  [style]="{ width: 'min(92vw, 32rem)' }"
+>
+  <div class="flex flex-column gap-3">
+    <p class="m-0 text-color-secondary">
+      Elige el rol y la función que tendrá esta persona en el repositorio.
+    </p>
+
+    @if (joinRequestCatalogLoading()) {
+      <p-skeleton height="3rem" borderRadius="0.5rem"></p-skeleton>
+      <p-skeleton height="3rem" borderRadius="0.5rem"></p-skeleton>
+    } @else {
+      <div class="flex flex-column gap-2">
+        <label for="join-request-role" class="font-medium">Rol en el repositorio</label>
+        <p-select
+          inputId="join-request-role"
+          [options]="joinRequestRoles()"
+          [ngModel]="selectedJoinRoleId()"
+          (ngModelChange)="selectedJoinRoleId.set($event)"
+          [ngModelOptions]="{ standalone: true }"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Selecciona un rol"
+          appendTo="body"
+          class="w-full"
+        />
+      </div>
+
+      <div class="flex flex-column gap-2">
+        <label for="join-request-function" class="font-medium">Función en el repositorio</label>
+        <p-select
+          inputId="join-request-function"
+          [options]="joinRequestFunctions()"
+          [ngModel]="selectedJoinFunctionId()"
+          (ngModelChange)="selectedJoinFunctionId.set($event)"
+          [ngModelOptions]="{ standalone: true }"
+          optionLabel="name"
+          optionValue="id"
+          placeholder="Selecciona una función"
+          appendTo="body"
+          class="w-full"
+        />
+      </div>
+    }
+  </div>
+
+  <ng-template pTemplate="footer">
+    <p-button
+      label="Cancelar"
+      severity="secondary"
+      variant="text"
+      [disabled]="actionLoading()"
+      (onClick)="closeJoinRequestDialog()"
+    />
+    <p-button
+      label="Aceptar solicitud"
+      icon="pi pi-check"
+      [loading]="actionLoading()"
+      [disabled]="joinRequestCatalogLoading() || actionLoading()"
+      (onClick)="completeJoinRequestAcceptance()"
+    />
+  </ng-template>
+</p-dialog>

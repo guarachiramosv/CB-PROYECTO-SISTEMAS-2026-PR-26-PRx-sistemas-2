@@ -31,6 +31,15 @@ export class CreateRepositoryInvitationDto {
   invitedUserEmail!: string;
 
   @ApiProperty({
+    description: 'ID del rol que tendrá el usuario invitado en el repositorio',
+    example: 3,
+  })
+  @IsNotEmpty({ message: 'El ID del rol es obligatorio' })
+  @Type(() => Number)
+  @IsInt({ message: 'El ID del rol debe ser un número entero' })
+  repositoryRoleId!: number;
+
+  @ApiProperty({
     description: 'ID de la función que cumplirá en el repositorio',
     example: 1,
   })

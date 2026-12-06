@@ -3,15 +3,18 @@ import { FormGroup } from '@angular/forms';
 import { FormlyFieldConfig } from '@ngx-formly/core';
 
 import { RepositoryFunctionModel } from '@features/repositories/domain/models/repository-function.model';
+import { RepositoryRoleModel } from '@features/repositories/domain/models/repository-role.model';
 
 export interface CreateRepositoryInvitationFormModel {
   invitedUserEmail: string;
+  repositoryRoleId: number | null;
   repositoryFunctionId: number | null;
   welcomeMessage: string;
 }
 
 interface BuildCreateRepositoryInvitationFormOptions {
   functionOptions: RepositoryFunctionModel[];
+  roleOptions: RepositoryRoleModel[];
 }
 
 export function buildCreateRepositoryInvitationForm(
@@ -25,6 +28,7 @@ export function buildCreateRepositoryInvitationForm(
     form: new FormGroup({}),
     model: {
       invitedUserEmail: '',
+      repositoryRoleId: null,
       repositoryFunctionId: null,
       welcomeMessage: '',
     },
@@ -51,6 +55,23 @@ function buildFields(options: BuildCreateRepositoryInvitationFormOptions): Forml
           },
           validators: {
             validation: [Validators.email],
+          },
+        },
+        {
+          key: 'repositoryRoleId',
+          type: 'app-select',
+          className: 'col-12 px-2 mb-3',
+          props: {
+            label: 'Rol en el repositorio',
+            required: true,
+            options: options.roleOptions.map((role) => ({
+              ...role,
+              name: role.name.charAt(0).toUpperCase() + role.name.slice(1),
+            })),
+            optionLabel: 'name',
+            optionValue: 'id',
+            placeholder: 'Selecciona un rol',
+            helperText: 'Define los permisos del colaborador.',
           },
         },
         {

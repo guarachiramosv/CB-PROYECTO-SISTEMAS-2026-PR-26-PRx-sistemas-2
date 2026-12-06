@@ -5,6 +5,7 @@ import { TagsModule } from '@modules/tags/tags.module';
 import { UsersModule } from '@modules/users/users.module';
 import { NotificationsModule } from '@modules/notifications/notifications.module';
 import { RequestToJoinRepositoryHandler } from '@modules/repositories/application/commands/request-to-join-repository/request-to-join-repository.handler';
+import { ResolveJoinRequestHandler } from '@modules/repositories/application/commands/resolve-join-request/resolve-join-request.handler';
 
 import { RepositoryAccessService } from '@modules/repositories/application/access/repository-access.service';
 
@@ -53,6 +54,7 @@ import { PrismaModule } from '@shared/infrastructure/prisma/prisma.module';
     UpdateRepositoryUserHandler,
     DeleteRepositoryUserHandler,
     RequestToJoinRepositoryHandler,
+    ResolveJoinRequestHandler,
 
     GetRepositoryByIdHandler,
     GetMeIntimateRepositoryHandler,

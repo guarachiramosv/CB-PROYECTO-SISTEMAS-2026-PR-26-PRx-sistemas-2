@@ -311,6 +311,14 @@ export class RepositoryFacade {
     return this.repositoryApi.requestToJoin(repositoryId);
   }
 
+  resolveJoinRequest(
+    repositoryId: number,
+    notificationId: number,
+    action: 'accept' | 'reject',
+  ): Observable<ApiResponseModel<void>> {
+    return this.repositoryApi.resolveJoinRequest(repositoryId, notificationId, action);
+  }
+
   findFunctions(): Observable<ApiResponseModel<RepositoryFunctionModel[]>> {
     return this.repositoryApi.findFunctions().pipe(
       tap((response) => {

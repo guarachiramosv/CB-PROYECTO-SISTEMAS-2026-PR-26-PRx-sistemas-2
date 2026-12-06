@@ -4,6 +4,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { DialogModule } from 'primeng/dialog';
 import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { finalize } from 'rxjs';
@@ -28,6 +29,7 @@ type RepositoryUsersDialogRole = 'cocreador' | 'miembro';
     CommonModule,
     ButtonModule,
     CardModule,
+    DialogModule,
     SkeletonModule,
     TagModule,
     RepositoryUsersDialogComponent,

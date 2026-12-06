@@ -10,6 +10,7 @@ import { NotificationService } from '@core/services/notification.service';
 import { NotificationsFacade } from '@features/notifications/application/facades/notifications.facade';
 import { NotificationModel } from '@features/notifications/domain/models/notifications.model';
 import { RepositoryInvitationFacade } from '@features/repository-invitations/application/facades/repository-invitation.facade';
+import { RepositoryFacade } from '@features/repositories/application/facades/repository.facade';
 import { RepositoryInvitationModel } from '@features/repository-invitations/domain/models/repository-invitation.model';
 import { InvitationStatus } from '@shared/enums/invitation-status.enum';
 import { NotificationType } from '@shared/enums/notification-type.enum';
@@ -31,6 +32,7 @@ import { RouterModule } from '@angular/router';
 })
 export class NotificationItemComponent implements OnInit {
   private readonly invitationFacade = inject(RepositoryInvitationFacade);
+  private readonly repositoryFacade = inject(RepositoryFacade);
   private readonly notificationsFacade = inject(NotificationsFacade);
   private readonly notificationService = inject(NotificationService);
   private readonly confirmService = inject(AppConfirmService);
@@ -38,6 +40,7 @@ export class NotificationItemComponent implements OnInit {
   readonly notification = input.required<NotificationModel>();
 
   readonly deleted = output<number>();
+  readonly joinRequestResolved = output<number>();
   readonly invitationResolved = output<{
     notificationId: number;
     accepted: boolean;
@@ -69,11 +72,50 @@ export class NotificationItemComponent implements OnInit {
   }
 
   protected accept(): void {
+    if (this.isJoinRequest()) {
+      this.resolveJoinRequest('accept');
+      return;
+    }
     this.respond('accept');
   }
 
   protected reject(): void {
+    if (this.isJoinRequest()) {
+      this.resolveJoinRequest('reject');
+      return;
+    }
     this.respond('reject');
+  }
+
+  private resolveJoinRequest(action: 'accept' | 'reject'): void {
+    if (this.actionLoading()) {
+      return;
+    }
+
+    const notification = this.notification();
+    this.actionLoading.set(true);
+
+    this.repositoryFacade
+      .resolveJoinRequest(notification.referenceId, notification.id, action)
+      .pipe(finalize(() => this.actionLoading.set(false)))
+      .subscribe({
+        next: (response) => {
+          this.notificationService.success(
+            'Solicitud para unirse',
+            getApiNotificationMessage(
+              response,
+              action === 'accept' ? 'Solicitud aceptada.' : 'Solicitud rechazada.',
+            ),
+          );
+          this.joinRequestResolved.emit(notification.id);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.notificationService.error(
+            'Solicitud para unirse',
+            getApiErrorNotificationMessage(error, 'No se pudo resolver la solicitud.'),
+          );
+        },
+      });
   }
 
   protected onDelete(): void {

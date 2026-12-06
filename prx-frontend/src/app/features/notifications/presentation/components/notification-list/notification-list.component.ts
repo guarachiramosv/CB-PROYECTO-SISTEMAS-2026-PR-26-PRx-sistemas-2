@@ -40,6 +40,11 @@ export class NotificationListComponent implements OnInit {
     this.notificationsFacade.loadUnreadCount().subscribe();
   }
 
+  protected onJoinRequestResolved(id: number): void {
+    this.notificationsFacade.removeNotificationLocal(id);
+    this.notificationsFacade.loadUnreadCount().subscribe();
+  }
+
   protected onInvitationResolved(event: {
     notificationId: number;
     accepted: boolean;

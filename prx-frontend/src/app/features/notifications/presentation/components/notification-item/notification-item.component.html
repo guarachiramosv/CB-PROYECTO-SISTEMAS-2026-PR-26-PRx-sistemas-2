@@ -2,7 +2,7 @@
   class="notification-item border-1 surface-border border-round p-4 mb-3 flex flex-column gap-3"
   [ngClass]="notification().isRead ? 'notification-item--read' : 'notification-item--unread'"
 >
-  @if (deleteLoading() || (isInvitation() && (invitationLoading() || actionLoading()))) {
+  @if (deleteLoading() || ((isInvitation() || isJoinRequest()) && (invitationLoading() || actionLoading()))) {
     <div class="flex align-items-start justify-content-between gap-2">
       <div class="flex align-items-start gap-2 min-w-0 flex-1">
         <p-skeleton shape="circle" size="3rem"></p-skeleton>
@@ -16,7 +16,7 @@
       <p-skeleton width="5rem" height="1rem" borderRadius="6px"></p-skeleton>
     </div>
 
-    @if (isInvitation()) {
+    @if (isInvitation() || isJoinRequest()) {
       <div class="flex justify-content-end gap-2 mt-1">
         <p-skeleton width="5rem" height="2.25rem" borderRadius="6px"></p-skeleton>
         <p-skeleton width="4.5rem" height="2.25rem" borderRadius="6px"></p-skeleton>
@@ -79,16 +79,25 @@
       </div>
     </div>
 
-    @if (isInvitation() && canRespond()) {
+    @if ((isInvitation() && canRespond()) || isJoinRequest()) {
       <div class="flex justify-content-end gap-2 mt-1">
         <p-button
           label="Rechazar"
           severity="secondary"
           variant="outlined"
           size="small"
+          [loading]="actionLoading()"
+          [disabled]="actionLoading()"
           (onClick)="reject()"
         />
-        <p-button label="Aceptar" severity="primary" size="small" (onClick)="accept()" />
+        <p-button
+          label="Aceptar"
+          severity="primary"
+          size="small"
+          [loading]="actionLoading()"
+          [disabled]="actionLoading()"
+          (onClick)="accept()"
+        />
       </div>
     }
 

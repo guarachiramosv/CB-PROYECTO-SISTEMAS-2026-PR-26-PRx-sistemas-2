@@ -2,19 +2,8 @@
   border-top: 0.35rem solid var(--repository-color);
 }
 
-.repository-detail-page__join-success-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  display: grid;
-  place-items: center;
-  padding: 1rem;
-  background: rgb(15 23 42 / 45%);
-}
-
 .repository-detail-page__join-success-card {
   display: flex;
-  width: min(100%, 28rem);
   flex-direction: column;
   align-items: center;
   gap: 1rem;

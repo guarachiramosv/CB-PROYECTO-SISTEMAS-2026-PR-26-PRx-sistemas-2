@@ -16,6 +16,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 import { CreateRepositoryCommand } from '@modules/repositories/application/commands/create-repository/create-repository.command';
 import { RequestToJoinRepositoryCommand } from '@modules/repositories/application/commands/request-to-join-repository/request-to-join-repository.command';
+import { ResolveJoinRequestCommand } from '@modules/repositories/application/commands/resolve-join-request/resolve-join-request.command';
 import { DeleteRepositoryCommand } from '@modules/repositories/application/commands/delete-repository/delete-repository.command';
 import { DeleteRepositoryUserCommand } from '@modules/repositories/application/commands/delete-repository-user/delete-repository-user.command';
 import { UpdateRepositoryCommand } from '@modules/repositories/application/commands/update-repository/update-repository.command';
@@ -191,6 +192,34 @@ export class RepositoriesController {
   ) {
     return this.commandBus.execute(
       new RequestToJoinRepositoryCommand(repositoryId, userId),
+    );
+  }
+
+  @Post(':id/join-requests/notifications/:notificationId/accept')
+  @ApiBearerAuth()
+  @RepositoryAccess(RepositoryAccessAction.UPDATE)
+  @HttpCode(HttpStatus.OK)
+  acceptJoinRequest(
+    @Param('id', ParseIntPipe) repositoryId: number,
+    @Param('notificationId', ParseIntPipe) notificationId: number,
+    @CurrentUser('sub') ownerUserId: number,
+  ) {
+    return this.commandBus.execute(
+      new ResolveJoinRequestCommand(repositoryId, notificationId, ownerUserId, true),
+    );
+  }
+
+  @Post(':id/join-requests/notifications/:notificationId/reject')
+  @ApiBearerAuth()
+  @RepositoryAccess(RepositoryAccessAction.UPDATE)
+  @HttpCode(HttpStatus.OK)
+  rejectJoinRequest(
+    @Param('id', ParseIntPipe) repositoryId: number,
+    @Param('notificationId', ParseIntPipe) notificationId: number,
+    @CurrentUser('sub') ownerUserId: number,
+  ) {
+    return this.commandBus.execute(
+      new ResolveJoinRequestCommand(repositoryId, notificationId, ownerUserId, false),
     );
   }
 

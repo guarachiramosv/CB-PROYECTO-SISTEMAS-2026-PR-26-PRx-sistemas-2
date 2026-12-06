@@ -61,6 +61,12 @@ export abstract class RepositoryApiContract {
 
   abstract requestToJoin(repositoryId: number): Observable<ApiResponseModel<void>>;
 
+  abstract resolveJoinRequest(
+    repositoryId: number,
+    notificationId: number,
+    action: 'accept' | 'reject',
+  ): Observable<ApiResponseModel<void>>;
+
   abstract findFunctions(): Observable<ApiResponseModel<RepositoryFunctionModel[]>>;
 
   abstract updateUser(

@@ -13,6 +13,7 @@
       <app-notification-item
         [notification]="notification"
         (deleted)="onDeleted($event)"
+        (joinRequestResolved)="onJoinRequestResolved($event)"
         (invitationResolved)="onInvitationResolved($event)"
       />
     }

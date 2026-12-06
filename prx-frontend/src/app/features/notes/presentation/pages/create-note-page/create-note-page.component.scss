@@ -7,6 +7,11 @@
 .back-button, .image-action { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 2.4rem; padding: .55rem .85rem; color: var(--color-text); background: transparent; border: 1px solid var(--color-border); border-radius: 8px; cursor: pointer; }
 .back-button:hover, .image-action:hover { color: var(--color-primary); border-color: var(--color-primary); }
 .create-note-form { display: flex; flex-direction: column; gap: 1.75rem; padding: 2rem; }
+.note-main-fields { display: grid; gap: .65rem; }
+.note-main-fields label { color: var(--color-text); font-weight: 600; }
+.note-main-fields input, .note-main-fields textarea { box-sizing: border-box; width: 100%; }
+.note-main-fields textarea { min-height: 12rem; resize: vertical; line-height: 1.7; }
+.field-error { color: var(--color-warning); font-size: .85rem; }
 :host ::ng-deep .p-inputtext, :host ::ng-deep .p-inputtextarea { width: 100%; }
 :host ::ng-deep .create-note-form textarea { min-height: 12rem; line-height: 1.7; resize: vertical; }
 .resource-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; align-items: start; }

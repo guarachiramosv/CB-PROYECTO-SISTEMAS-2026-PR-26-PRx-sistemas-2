@@ -9,7 +9,24 @@
       </div>
 
       <form [formGroup]="form" (ngSubmit)="submit()">
-        <formly-form [form]="form" [fields]="fields" [model]="model"></formly-form>
+        <div class="binnacle-extra-section">
+          <label for="binnacle-name" class="block font-semibold mb-2">Título de la bitácora</label>
+          <input id="binnacle-name" type="text" formControlName="name" maxlength="15"
+            placeholder="Ej: Mi día en el trabajo" />
+          <small class="block text-color-secondary mt-2">El título debe tener entre 2 y 15 caracteres.</small>
+          @if (form.controls.name.touched && form.controls.name.invalid) {
+            <small class="block mt-2 text-red-500">Escribe un título de 2 a 15 caracteres.</small>
+          }
+        </div>
+        <div class="binnacle-extra-section">
+          <label for="binnacle-content" class="block font-semibold mb-2">Contenido</label>
+          <textarea id="binnacle-content" formControlName="content" maxlength="2000" rows="5"
+            placeholder="¿Qué hiciste hoy?"></textarea>
+          <small class="block text-color-secondary mt-2">Describe lo que hiciste hoy (máximo 2000 caracteres).</small>
+          @if (form.controls.content.touched && form.controls.content.invalid) {
+            <small class="block mt-2 text-red-500">El contenido es obligatorio.</small>
+          }
+        </div>
 
         <section class="binnacle-extra-section" aria-labelledby="binnacle-links-title">
           <div class="binnacle-section-heading">

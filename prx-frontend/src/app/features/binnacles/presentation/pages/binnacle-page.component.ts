@@ -1,8 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { FormsModule, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
+import { FormsModule, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -10,7 +9,6 @@ import { finalize } from 'rxjs';
 import { NotificationService } from '@core/services/notification.service';
 import { AppConfirmService } from '@core/services/confirm-dialog.service';
 import { BinnacleFacade } from '@features/binnacles/application/facades/binnacle.facade';
-import { buildCreateBinnacleFormFields } from '@features/binnacles/application/forms/create-binnacle.form';
 import { BINNACLE_MESSAGES } from '@features/binnacles/constants/binnacle-messages.constants';
 import { UI_MESSAGES } from '@shared/constants/ui-messages.constants';
 import { NotificationMessage } from '@shared/types/notification-message.type';
@@ -45,7 +43,6 @@ interface BinnacleLinkDraft {
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    FormlyModule,
     ButtonModule,
     SkeletonModule,
     AppPaginationComponent,
@@ -60,8 +57,16 @@ export class BinnaclePageComponent {
   private readonly router = inject(Router);
   private readonly webLinks = inject(WebLinkService);
 
-  protected readonly form = new FormGroup({});
-  protected readonly fields: FormlyFieldConfig[] = buildCreateBinnacleFormFields();
+  protected readonly form = new FormGroup({
+    name: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(15)],
+    }),
+    content: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(2000)],
+    }),
+  });
   protected readonly submitting = signal(false);
   protected readonly creating = signal(false);
   protected readonly tasks = signal<BinnacleTaskDraft[]>([]);
@@ -74,11 +79,6 @@ export class BinnaclePageComponent {
   protected readonly page = this.binnacleFacade.page;
   protected readonly limit = this.binnacleFacade.limit;
   protected readonly loading = this.binnacleFacade.loading;
-
-  protected model: CreateBinnacleFormValue = {
-    name: '',
-    content: '',
-  };
 
   constructor() {
     this.load();
@@ -94,7 +94,6 @@ export class BinnaclePageComponent {
 
   protected cancelCreate(): void {
     if (this.submitting()) return;
-    this.form.reset({ name: '', content: '' });
     this.tasks.set([]);
     this.links.set([]);
     this.newTaskTitle = '';

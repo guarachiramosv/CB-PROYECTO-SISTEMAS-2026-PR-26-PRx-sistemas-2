@@ -34,6 +34,25 @@
   background: var(--surface-card);
 }
 
+.binnacle-extra-section > input,
+.binnacle-extra-section > textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  background: var(--surface-ground);
+  color: var(--text-color);
+  font: inherit;
+}
+
+.binnacle-extra-section > textarea {
+  min-height: 8rem;
+  resize: vertical;
+}
+
 .binnacle-section-heading {
   display: flex;
   align-items: flex-start;

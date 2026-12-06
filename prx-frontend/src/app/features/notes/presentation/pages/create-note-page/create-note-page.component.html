@@ -12,7 +12,21 @@
     </header>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="create-note-form">
-      <formly-form [form]="form" [fields]="fields" [model]="model"></formly-form>
+      <section class="note-main-fields" aria-label="Contenido de la nota">
+        <label for="note-title">Título</label>
+        <input id="note-title" pInputText type="text" formControlName="title" maxlength="150"
+          placeholder="Ej: Mi nota importante" />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <small class="field-error">El título es obligatorio (máximo 150 caracteres).</small>
+        }
+
+        <label for="note-content">Contenido</label>
+        <textarea id="note-content" pTextarea formControlName="content" rows="6" maxlength="65535"
+          placeholder="Escribe el contenido de la nota"></textarea>
+        @if (form.controls.content.touched && form.controls.content.invalid) {
+          <small class="field-error">El contenido es obligatorio.</small>
+        }
+      </section>
 
       <section class="upload-section" aria-labelledby="attachments-title">
         <div class="section-heading">

@@ -1,16 +1,16 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, OnDestroy, signal } from '@angular/core';
-import { FormsModule, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormlyFieldConfig, FormlyModule } from '@ngx-formly/core';
 import { ButtonModule } from 'primeng/button';
 import { CardModule } from 'primeng/card';
+import { InputTextModule } from 'primeng/inputtext';
+import { TextareaModule } from 'primeng/textarea';
 import { finalize, mergeMap, take, throwError } from 'rxjs';
 
 import { NoteFacade } from '@features/notes/application/facades/note.facade';
 import { RepositoryFacade } from '@features/repositories/application/facades/repository.facade';
-import { buildCreateNoteFormFields } from '@features/notes/application/forms/create-note.form';
 import { NotificationService } from '@core/services/notification.service';
 import { CreateNoteRequest } from '@features/notes/domain/requests/create-note.request';
 import { getApiErrorNotificationMessage } from '@shared/utils/api-notification.util';
@@ -45,9 +45,10 @@ interface NoteImageDraft {
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    FormlyModule,
     ButtonModule,
     CardModule,
+    InputTextModule,
+    TextareaModule,
     NoteImageEditorComponent,
   ],
   templateUrl: './create-note-page.component.html',
@@ -62,19 +63,19 @@ export class CreateNotePageComponent implements OnDestroy {
   private readonly confirmService = inject(AppConfirmService);
   private readonly webLinks = inject(WebLinkService);
 
-  protected readonly form = new FormGroup({});
-  protected readonly fields: FormlyFieldConfig[] = buildCreateNoteFormFields();
+  protected readonly form = new FormGroup({
+    title: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.maxLength(150)],
+    }),
+    content: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+  });
   protected readonly submitting = signal(false);
   protected readonly attachmentFiles = signal<File[]>([]);
   protected readonly images = signal<NoteImageDraft[]>([]);
   protected readonly links = signal<NoteLinkDraft[]>([]);
   protected readonly imageBeingEdited = signal<NoteImageDraft | null>(null);
   protected newLinkUrl = '';
-
-  protected model: CreateNoteFormModel = {
-    title: '',
-    content: '',
-  };
 
   protected readonly isIntimateRepository = computed(
     () => !this.route.snapshot.paramMap.has('repositoryId'),

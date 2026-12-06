@@ -67,15 +67,17 @@
           {{ notification().createdAt | date: 'short' }}
         </small>
 
-        <p-button
-          icon="pi pi-trash"
-          severity="secondary"
-          variant="text"
-          size="small"
-          class="notification-item__delete-btn"
-          ariaLabel="Eliminar notificación"
-          (onClick)="onDelete()"
-        />
+        @if (!isJoinRequest()) {
+          <p-button
+            icon="pi pi-trash"
+            severity="secondary"
+            variant="text"
+            size="small"
+            class="notification-item__delete-btn"
+            ariaLabel="Eliminar notificación"
+            (onClick)="onDelete()"
+          />
+        }
       </div>
     </div>
 

@@ -38,7 +38,7 @@ export const REPOSITORIES_ROUTES: Routes = [
       },
       {
         path: 'me/intimate',
-        title: 'Repositorio Íntimo',
+        title: 'Carpeta privada',
         loadComponent: () =>
           import('./pages/repository-detail-page/repository-detail-page.component').then(
             (module) => module.RepositoryDetailPageComponent,

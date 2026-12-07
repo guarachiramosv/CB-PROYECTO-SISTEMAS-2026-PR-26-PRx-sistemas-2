@@ -335,7 +335,7 @@ model Binnacle {
   userId Int @db.UnsignedInt
 
   // Atributos requeridos
-  name    String @db.VarChar(15)
+  name    String @db.VarChar(100)
   content String @db.VarChar(2000)
 
   // Atributos opcionales

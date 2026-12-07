@@ -409,7 +409,12 @@ export class FileExplorerComponent {
           return;
         }
 
-        this.openDownloadUrl(download.url);
+        void this.downloadFromUrl(download.url, download.fileName).catch(() => {
+          this.notificationService.error(
+            'Descarga',
+            'No se pudo descargar el archivo. Inténtalo de nuevo.',
+          );
+        });
       },
       error: (error: HttpErrorResponse) => {
         this.notificationService.error(
@@ -700,16 +705,24 @@ export class FileExplorerComponent {
     this.repositoryUpdated.emit(updatedAt);
   }
 
-  private openDownloadUrl(url: string): void {
+  private async downloadFromUrl(url: string, fileName: string): Promise<void> {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      throw new Error(`La descarga respondió con estado ${response.status}`);
+    }
+
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
 
-    anchor.href = url;
-    anchor.target = '_blank';
-    anchor.rel = 'noopener';
+    anchor.href = objectUrl;
+    anchor.download = fileName;
 
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1_000);
   }
 
   private resetExplorerState(): void {

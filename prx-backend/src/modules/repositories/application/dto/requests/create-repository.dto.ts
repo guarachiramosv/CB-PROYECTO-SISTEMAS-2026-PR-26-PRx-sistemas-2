@@ -20,6 +20,7 @@ import { NormalizeSpaces } from '@shared/application/decorators/transforms/norma
 import { UniqueByProperties } from '@shared/application/decorators/transforms/unique-by-properties.decorator';
 import { Slugify } from '@shared/application/decorators/transforms/slugify.decorator';
 import { NoSpaces } from '@shared/application/decorators/transforms/no-spaces.decorator';
+import { IsMeaningfulText } from '@shared/application/decorators/validators/is-meaningful-text.decorator';
 
 export class CreateRepositoryDto {
   @ApiProperty({
@@ -38,6 +39,7 @@ export class CreateRepositoryDto {
       `El nombre del repositorio no puede superar los ${constraints[0]} caracteres`,
   })
   @Slugify({ preserveCase: true, preserveSpaces: true })
+  @IsMeaningfulText()
   name!: string;
 
   @ApiPropertyOptional({
@@ -51,6 +53,7 @@ export class CreateRepositoryDto {
       `La descripcion del repositorio no puede superar los ${constraints[0]} caracteres`,
   })
   @NormalizeSpaces()
+  @IsMeaningfulText()
   description?: string;
 
   @ApiProperty({

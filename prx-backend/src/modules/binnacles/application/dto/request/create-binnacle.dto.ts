@@ -9,10 +9,12 @@ import {
   IsString,
   IsUrl,
   MaxLength,
+  Matches,
   MinLength,
   ValidateNested,
 } from 'class-validator';
 import { NormalizeSpaces } from '@shared/application/decorators/transforms/normalize-spaces.decorator';
+import { IsMeaningfulText } from '@shared/application/decorators/validators/is-meaningful-text.decorator';
 
 export class CreateBinnacleTaskDto {
   @IsString()
@@ -50,9 +52,12 @@ export class CreateBinnacleDto {
     message: ({ constraints }) =>
       `El título debe tener al menos ${constraints[0]} caracteres`,
   })
-  @MaxLength(15, {
+  @MaxLength(100, {
     message: ({ constraints }) =>
       `El título no puede exceder los ${constraints[0]} caracteres`,
+  })
+  @Matches(/^(?=.*[aeiouáéíóúü])(?!.*(.)\1{3,})(?!.*[bcdfghjklmnpqrstvwxyzñ]{6,})[\p{L}]+(?: [\p{L}]+)*$/iu, {
+    message: 'El título solo admite letras y espacios, sin repeticiones ni texto aleatorio',
   })
   @NormalizeSpaces()
   name!: string;
@@ -60,15 +65,16 @@ export class CreateBinnacleDto {
   @ApiProperty({ example: 'Hoy hice...' })
   @IsNotEmpty({ message: 'El contenido no puede estar vacío' })
   @IsString({ message: 'El contenido debe ser texto' })
-  @MinLength(1, {
+  @MinLength(50, {
     message: ({ constraints }) =>
       `El contenido debe tener al menos ${constraints[0]} caracteres`,
   })
-  @MaxLength(2000, {
+  @MaxLength(500, {
     message: ({ constraints }) =>
       `El contenido no puede exceder los ${constraints[0]} caracteres`,
   })
   @NormalizeSpaces()
+  @IsMeaningfulText()
   content!: string;
 
   @ApiProperty({ type: [CreateBinnacleTaskDto], required: false })

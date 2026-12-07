@@ -19,6 +19,7 @@ import {
   BinnacleTaskModel,
 } from '@features/binnacles/domain/models/binnacle.model';
 import { getApiErrorNotificationMessage } from '@shared/utils/api-notification.util';
+import { meaningfulTextValidator } from '@shared/utils/meaningful-text.util';
 import { WebLinkService } from '@shared/services/web-link.service';
 import { AppConfirmService } from '@core/services/confirm-dialog.service';
 
@@ -53,11 +54,11 @@ export class BinnacleDetailPageComponent implements OnInit {
   protected readonly form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(15)],
+      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(100), Validators.pattern(/^(?=.*[aeiouáéíóúü])[\p{L}]+(?: [\p{L}]+)*$/iu), meaningfulTextValidator],
     }),
     content: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(2000)],
+      validators: [Validators.required, Validators.minLength(50), Validators.maxLength(500), meaningfulTextValidator],
     }),
   });
 
@@ -136,8 +137,8 @@ export class BinnacleDetailPageComponent implements OnInit {
     this.saving.set(true);
     this.binnacleFacade
       .update(binnacle.id, {
-        name: this.form.controls.name.value.trim(),
-        content: this.form.controls.content.value.trim(),
+        name: this.form.controls.name.value.trim().replace(/\s+/g, ' '),
+        content: this.form.controls.content.value.trim().replace(/\s+/g, ' '),
         tasks: this.tasks(),
         links: this.links(),
       })
@@ -181,16 +182,57 @@ export class BinnacleDetailPageComponent implements OnInit {
     if (this.saving()) {
       return;
     }
-    this.tasks.update((tasks) =>
-      tasks.map((task) => (task.id === id ? { ...task, completed: !task.completed } : task)),
-    );
-    if (!this.editing()) {
-      this.persist(false);
+    const task = this.tasks().find((item) => item.id === id);
+    if (!task) return;
+    const completed = !task.completed;
+    const applyChange = () => {
+      this.tasks.update((tasks) =>
+        tasks.map((item) => (item.id === id ? { ...item, completed } : item)),
+      );
+      if (!this.editing()) this.persist(false);
+    };
+    if (this.editing()) {
+      applyChange();
+      return;
     }
+    this.confirmService.confirm({
+      header: 'Actualizar tarea',
+      message: `¿Marcar "${task.title}" como ${completed ? 'completada' : 'pendiente'}?`,
+      icon: 'pi pi-check-square',
+      acceptLabel: 'Confirmar',
+      accept: applyChange,
+    });
   }
 
   protected removeTask(id: string): void {
-    this.tasks.update((tasks) => tasks.filter((task) => task.id !== id));
+    const task = this.tasks().find((item) => item.id === id);
+    if (!task) return;
+    this.confirmService.confirm({
+      header: 'Eliminar tarea',
+      message: `¿Deseas eliminar la tarea "${task.title}"?`,
+      icon: 'pi pi-trash',
+      acceptLabel: 'Eliminar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.tasks.update((tasks) => tasks.filter((item) => item.id !== id)),
+    });
+  }
+
+  protected editTask(id: string): void {
+    const task = this.tasks().find((item) => item.id === id);
+    if (!task) return;
+    const title = window.prompt('Editar tarea', task.title)?.trim();
+    if (!title || title === task.title) return;
+    if (title.length > 250) {
+      this.notifications.warn('Bitácora', 'La tarea no puede superar los 250 caracteres.');
+      return;
+    }
+    this.confirmService.confirm({
+      header: 'Actualizar tarea',
+      message: `¿Guardar el nuevo nombre de la tarea "${title}"?`,
+      icon: 'pi pi-pencil',
+      acceptLabel: 'Guardar',
+      accept: () => this.tasks.update((tasks) => tasks.map((item) => item.id === id ? { ...item, title } : item)),
+    });
   }
 
   protected addLink(): boolean {
@@ -209,7 +251,35 @@ export class BinnacleDetailPageComponent implements OnInit {
   }
 
   protected removeLink(id: string): void {
-    this.links.update((links) => links.filter((link) => link.id !== id));
+    const link = this.links().find((item) => item.id === id);
+    if (!link) return;
+    this.confirmService.confirm({
+      header: 'Eliminar enlace',
+      message: `¿Deseas quitar el enlace ${link.url}?`,
+      icon: 'pi pi-trash',
+      acceptLabel: 'Eliminar',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.links.update((links) => links.filter((item) => item.id !== id)),
+    });
+  }
+
+  protected editLink(id: string): void {
+    const link = this.links().find((item) => item.id === id);
+    if (!link) return;
+    const value = window.prompt('Editar URL', link.url)?.trim();
+    if (!value || value === link.url) return;
+    const url = this.webLinks.normalize(value);
+    if (!this.webLinks.isValid(url)) {
+      this.notifications.warn('Bitácora', 'Ingresa una URL válida.');
+      return;
+    }
+    this.confirmService.confirm({
+      header: 'Actualizar enlace',
+      message: `¿Guardar la URL ${url}?`,
+      icon: 'pi pi-pencil',
+      acceptLabel: 'Guardar',
+      accept: () => this.links.update((links) => links.map((item) => item.id === id ? { ...item, url } : item)),
+    });
   }
 
   protected back(): void {

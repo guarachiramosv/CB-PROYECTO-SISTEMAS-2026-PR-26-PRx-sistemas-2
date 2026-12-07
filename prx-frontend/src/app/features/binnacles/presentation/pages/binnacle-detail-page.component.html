@@ -35,12 +35,13 @@
       <section class="detail-section">
         @if (editing()) {
           <label for="binnacle-name">Título</label>
-          <input id="binnacle-name" type="text" maxlength="15" [formControl]="form.controls.name" />
+          <input id="binnacle-name" type="text" maxlength="100" [formControl]="form.controls.name" />
           <label for="binnacle-content">¿Qué hiciste hoy?</label>
           <textarea
             id="binnacle-content"
             rows="7"
-            maxlength="2000"
+            minlength="50"
+            maxlength="500"
             [formControl]="form.controls.content"
           ></textarea>
         } @else {
@@ -92,6 +93,15 @@
               <i class="pi pi-link" aria-hidden="true"></i>
               <a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.url }}</a>
               @if (editing()) {
+                <button
+                  type="button"
+                  class="icon-command"
+                  aria-label="Editar enlace"
+                  title="Editar enlace"
+                  (click)="editLink(link.id)"
+                >
+                  <i class="pi pi-pencil" aria-hidden="true"></i>
+                </button>
                 <button
                   type="button"
                   class="icon-command icon-command--danger"
@@ -161,6 +171,15 @@
               />
               <label [for]="'binnacle-task-' + task.id">{{ task.title }}</label>
               @if (editing()) {
+                <button
+                  type="button"
+                  class="icon-command"
+                  aria-label="Editar tarea"
+                  title="Editar tarea"
+                  (click)="editTask(task.id)"
+                >
+                  <i class="pi pi-pencil" aria-hidden="true"></i>
+                </button>
                 <button
                   type="button"
                   class="icon-command icon-command--danger"

@@ -89,7 +89,7 @@ export class AppHeaderComponent {
             command: () => this.closeMobileMenu(),
           },
           {
-            label: 'Repositorio íntimo',
+            label: 'Carpeta privada',
             icon: 'pi pi-lock',
             routerLink: '/repositories/me/intimate',
             command: () => this.closeMobileMenu(),

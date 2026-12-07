@@ -20,6 +20,7 @@ import { NoteImageEditorComponent } from '@features/notes/presentation/component
 import { AppConfirmService } from '@core/services/confirm-dialog.service';
 import { WebLinkService } from '@shared/services/web-link.service';
 import { NOTE_LIMITS } from '@features/notes/constants/note-limits.constants';
+import { meaningfulTextValidator } from '@shared/utils/meaningful-text.util';
 
 interface CreateNoteFormModel {
   title: string;
@@ -66,9 +67,12 @@ export class CreateNotePageComponent implements OnDestroy {
   protected readonly form = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(150)],
+      validators: [Validators.required, Validators.maxLength(150), meaningfulTextValidator],
     }),
-    content: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    content: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, meaningfulTextValidator],
+    }),
   });
   protected readonly submitting = signal(false);
   protected readonly attachmentFiles = signal<File[]>([]);

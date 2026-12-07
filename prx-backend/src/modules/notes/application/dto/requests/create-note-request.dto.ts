@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 import { NormalizeSpaces } from '@shared/application/decorators/transforms/normalize-spaces.decorator';
+import { IsMeaningfulText } from '@shared/application/decorators/validators/is-meaningful-text.decorator';
 
 export class CreateNoteRequestDto {
     @ApiProperty({ example: 'Título de la nota' })
@@ -12,6 +13,7 @@ export class CreateNoteRequestDto {
             `El título no puede superar los ${constraints[0]} caracteres`,
     })
     @NormalizeSpaces()
+    @IsMeaningfulText()
     title!: string;
 
     @ApiProperty({ example: 'Contenido de la nota' })
@@ -22,6 +24,7 @@ export class CreateNoteRequestDto {
         message: ({ constraints }) =>
             `El contenido no puede superar los ${constraints[0]} caracteres`,
     })
+    @IsMeaningfulText()
     content!: string;
 
     @ApiPropertyOptional({ description: 'Lista JSON de enlaces web de la nota' })

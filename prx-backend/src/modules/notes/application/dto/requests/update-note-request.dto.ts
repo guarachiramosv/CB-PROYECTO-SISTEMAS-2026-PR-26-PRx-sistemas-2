@@ -2,6 +2,7 @@ import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 import { NormalizeSpaces } from '@shared/application/decorators/transforms/normalize-spaces.decorator';
+import { IsMeaningfulText } from '@shared/application/decorators/validators/is-meaningful-text.decorator';
 
 export class UpdateNoteRequestDto {
     @ApiPropertyOptional()
@@ -9,6 +10,7 @@ export class UpdateNoteRequestDto {
     @IsNotEmpty({ message: 'El título es obligatorio' })
     @MaxLength(150, { message: 'El título no puede superar los 150 caracteres' })
     @NormalizeSpaces()
+    @IsMeaningfulText()
     title!: string;
 
     @ApiPropertyOptional()
@@ -16,6 +18,7 @@ export class UpdateNoteRequestDto {
     @IsNotEmpty({ message: 'El contenido es obligatorio' })
     @MaxLength(65535, { message: 'El contenido no puede superar los 65535 caracteres' })
     @NormalizeSpaces()
+    @IsMeaningfulText()
     content!: string;
 
     @ApiPropertyOptional({ description: 'Lista JSON de tareas de la nota' })

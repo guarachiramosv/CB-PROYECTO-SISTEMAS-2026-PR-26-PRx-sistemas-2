@@ -112,7 +112,9 @@ export class RepositoryDetailPageComponent implements OnInit {
   }
 
   protected getRepositoryTitle(repository: RepositoryModel): string {
-    return `Repositorio: ${repository.name}`;
+    return this.isIntimateRepository()
+      ? `Carpeta privada: ${repository.name}`
+      : `Repositorio: ${repository.name}`;
   }
 
   protected getRepositoryPath(repository: RepositoryModel): string {
@@ -127,7 +129,7 @@ export class RepositoryDetailPageComponent implements OnInit {
     const visibilityLabels: Record<RepositoryVisibility, string> = {
       [RepositoryVisibility.publico]: 'Público',
       [RepositoryVisibility.privado]: 'Privado',
-      [RepositoryVisibility.intimo]: 'Íntimo',
+      [RepositoryVisibility.intimo]: 'Personal',
     };
 
     return visibilityLabels[visibility];

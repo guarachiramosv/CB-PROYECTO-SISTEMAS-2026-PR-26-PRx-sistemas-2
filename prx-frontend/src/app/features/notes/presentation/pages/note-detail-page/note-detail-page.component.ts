@@ -22,6 +22,7 @@ import { RepositoryFacade } from '@features/repositories/application/facades/rep
 import { RepositoryModel } from '@features/repositories/domain/models/repository.model';
 import { getApiErrorNotificationMessage } from '@shared/utils/api-notification.util';
 import { AppConfirmService } from '@core/services/confirm-dialog.service';
+import { meaningfulTextValidator } from '@shared/utils/meaningful-text.util';
 import { WebLinkService } from '@shared/services/web-link.service';
 import { NOTE_LIMITS } from '@features/notes/constants/note-limits.constants';
 
@@ -75,11 +76,11 @@ export class NoteDetailPageComponent implements OnInit, OnDestroy {
   protected readonly form = new FormGroup({
     title: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(150)],
+      validators: [Validators.required, Validators.maxLength(150), meaningfulTextValidator],
     }),
     content: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(65535)],
+      validators: [Validators.required, Validators.maxLength(65535), meaningfulTextValidator],
     }),
   });
 

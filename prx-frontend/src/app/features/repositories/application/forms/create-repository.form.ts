@@ -1,4 +1,7 @@
+import { AbstractControl } from '@angular/forms';
 import { FormlyFieldConfig } from '@ngx-formly/core';
+
+import { isMeaningfulText } from '@shared/utils/meaningful-text.util';
 import { AutoCompleteCompleteEvent } from 'primeng/autocomplete';
 
 import { RepositoryCategoryModel } from '@features/repositories/domain/models/repository-category.model';
@@ -40,7 +43,14 @@ export function buildCreateRepositoryFormFields(
             maxLength: 50,
             pKeyFilter: /^(?!.*--)[A-Za-z0-9 -]+$/,
             trim: true,
-            helperText: 'Puedes usar letras, números, espacios y guiones (-).',
+            helperText: 'Puedes usar letras, números, espacios y guiones (-); evita solo números o texto aleatorio.',
+          },
+          validators: {
+            meaningfulText: {
+              expression: (control: AbstractControl) => isMeaningfulText(control.value),
+              message: () =>
+                'Escribe texto válido; evita solo números, letras repetidas o texto aleatorio.',
+            },
           },
         },
         {
@@ -56,7 +66,14 @@ export function buildCreateRepositoryFormFields(
             autoResize: true,
             trim: true,
             normalizeSpaces: true,
-            helperText: 'Opcional. Máximo 500 caracteres.',
+            helperText: 'Opcional. Máximo 500 caracteres. Evita texto repetido, aleatorio o solo números.',
+          },
+          validators: {
+            meaningfulText: {
+              expression: (control: AbstractControl) => isMeaningfulText(control.value),
+              message: () =>
+                'Escribe texto válido; evita solo números, letras repetidas o texto aleatorio.',
+            },
           },
         },
         {

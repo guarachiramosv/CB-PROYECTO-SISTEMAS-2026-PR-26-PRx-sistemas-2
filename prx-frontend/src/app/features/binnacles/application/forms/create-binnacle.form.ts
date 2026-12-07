@@ -1,4 +1,7 @@
+import { AbstractControl } from '@angular/forms';
 import { FormlyFieldConfig } from '@ngx-formly/core';
+
+import { isMeaningfulText } from '@shared/utils/meaningful-text.util';
 
 export function buildCreateBinnacleFormFields(): FormlyFieldConfig[] {
   return [
@@ -14,11 +17,21 @@ export function buildCreateBinnacleFormFields(): FormlyFieldConfig[] {
             type: 'text',
             placeholder: 'Ej: Mi día en el trabajo',
             required: true,
-            maxLength: 15,
+            maxLength: 100,
             minLength: 2,
+            pKeyFilter: /^[\p{L} ]+$/u,
             trim: true,
             normalizeSpaces: true,
-            helperText: 'El título debe tener entre 2 y 15 caracteres.',
+            helperText: 'Usa un título descriptivo con letras y espacios.',
+          },
+          validators: {
+            titleFormat: {
+              expression: (control: AbstractControl) => {
+                const title = String(control.value ?? '').trim().replace(/\s+/g, ' ');
+                return /^[\p{L}]+(?: [\p{L}]+)*$/u.test(title) && isMeaningfulText(title);
+              },
+              message: () => 'Usa solo letras y espacios; evita números, letras repetidas o texto aleatorio.',
+            },
           },
         },
         {
@@ -26,16 +39,22 @@ export function buildCreateBinnacleFormFields(): FormlyFieldConfig[] {
           type: 'app-textarea',
           className: 'col-12 px-2 mb-3',
           props: {
-            label: 'Contenido',
+            label: 'Descripción',
             placeholder: '¿Qué hiciste hoy?',
             required: true,
-            maxLength: 2000,
-            minLength: 1,
+            maxLength: 500,
+            minLength: 50,
             rows: 5,
             autoResize: true,
             trim: true,
             normalizeSpaces: true,
-            helperText: 'Describe lo que hiciste hoy (máximo 2000 caracteres).',
+            helperText: 'Describe lo que hiciste hoy (entre 50 y 500 caracteres).',
+          },
+          validators: {
+            meaningfulText: {
+              expression: (control: AbstractControl) => isMeaningfulText(control.value),
+              message: () => 'Escribe una descripción clara; evita solo números, letras repetidas o texto aleatorio.',
+            },
           },
         },
       ],

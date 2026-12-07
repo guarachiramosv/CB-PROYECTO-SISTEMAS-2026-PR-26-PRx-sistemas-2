@@ -6,6 +6,7 @@ import {
   IsNotEmpty,
   IsString,
   MaxLength,
+  Matches,
   MinLength,
   ValidateNested,
 } from 'class-validator';
@@ -15,22 +16,27 @@ import {
   CreateBinnacleTaskDto,
 } from '@modules/binnacles/application/dto/request/create-binnacle.dto';
 import { NormalizeSpaces } from '@shared/application/decorators/transforms/normalize-spaces.decorator';
+import { IsMeaningfulText } from '@shared/application/decorators/validators/is-meaningful-text.decorator';
 
 export class UpdateBinnacleDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @MinLength(2)
-  @MaxLength(15)
+  @MaxLength(100)
+  @Matches(/^(?=.*[aeiouáéíóúü])(?!.*(.)\1{3,})(?!.*[bcdfghjklmnpqrstvwxyzñ]{6,})[\p{L}]+(?: [\p{L}]+)*$/iu, {
+    message: 'El título solo admite letras y espacios, sin repeticiones ni texto aleatorio',
+  })
   @NormalizeSpaces()
   name!: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @MinLength(1)
-  @MaxLength(2000)
+  @MinLength(50)
+  @MaxLength(500)
   @NormalizeSpaces()
+  @IsMeaningfulText()
   content!: string;
 
   @ApiProperty({ type: [CreateBinnacleTaskDto] })

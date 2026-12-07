@@ -19,6 +19,7 @@ import {
 import { AppPaginationComponent } from '@shared/ui/components/app-pagination/app-pagination.component';
 import { CreateBinnacleRequest } from '@features/binnacles/domain/requests/create-binnacle.request';
 import { WebLinkService } from '@shared/services/web-link.service';
+import { meaningfulTextValidator } from '@shared/utils/meaningful-text.util';
 
 interface CreateBinnacleFormValue {
   name: string;
@@ -60,11 +61,22 @@ export class BinnaclePageComponent {
   protected readonly form = new FormGroup({
     name: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(2), Validators.maxLength(15)],
+      validators: [
+        Validators.required,
+        Validators.minLength(2),
+        Validators.maxLength(100),
+        Validators.pattern(/^(?=.*[aeiouáéíóúü])[\p{L}]+(?: [\p{L}]+)*$/iu),
+        meaningfulTextValidator,
+      ],
     }),
     content: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.maxLength(2000)],
+      validators: [
+        Validators.required,
+        Validators.minLength(50),
+        Validators.maxLength(500),
+        meaningfulTextValidator,
+      ],
     }),
   });
   protected readonly submitting = signal(false);

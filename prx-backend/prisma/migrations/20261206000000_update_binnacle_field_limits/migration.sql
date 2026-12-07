@@ -1,0 +1,2 @@
+ALTER TABLE `Binnacle`
+  MODIFY `name` VARCHAR(100) NOT NULL;

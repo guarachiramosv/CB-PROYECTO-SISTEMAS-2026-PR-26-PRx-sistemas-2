@@ -1,4 +1,7 @@
+import { AbstractControl } from '@angular/forms';
 import { FormlyFieldConfig } from '@ngx-formly/core';
+
+import { isMeaningfulText } from '@shared/utils/meaningful-text.util';
 
 export function buildCreateNoteFormFields(): FormlyFieldConfig[] {
   return [
@@ -18,6 +21,13 @@ export function buildCreateNoteFormFields(): FormlyFieldConfig[] {
             trim: true,
             normalizeSpaces: true,
           },
+          validators: {
+            meaningfulText: {
+              expression: (control: AbstractControl) => isMeaningfulText(control.value),
+              message: () =>
+                'Escribe texto válido; evita solo números, letras repetidas o texto aleatorio.',
+            },
+          },
         },
         {
           key: 'content',
@@ -31,6 +41,13 @@ export function buildCreateNoteFormFields(): FormlyFieldConfig[] {
             rows: 6,
             trim: true,
             normalizeSpaces: true,
+          },
+          validators: {
+            meaningfulText: {
+              expression: (control: AbstractControl) => isMeaningfulText(control.value),
+              message: () =>
+                'Escribe texto válido; evita solo números, letras repetidas o texto aleatorio.',
+            },
           },
         },
       ],
